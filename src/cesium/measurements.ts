@@ -8,13 +8,12 @@ import {
 } from "cesium";
 
 export interface PolygonMeasurement {
-  /** 局部 ENU 切平面上的投影面积，单位 m²；不等同于沿地形起伏的表面积。 */
+  /** 局部 ENU 切平面的投影面积（m²）。 */
   area: number;
-  /** 任意两个顶点之间的最大 WGS84 测地线距离，单位 m，用于提示近似算法的适用范围。 */
+  /** 相距最远的两个顶点之间的椭球距离（m）。 */
   span: number;
 }
 
-/** 拒绝地心与非有限坐标，避免将 Cesium 无法投影的点传入后续测地线计算。 */
 function surfaceLocation(position: Cartesian3): Cartographic {
   if (![position.x, position.y, position.z].every(Number.isFinite)) {
     throw new RangeError("测量顶点必须包含有限的 WGS84 地心坐标。");
@@ -24,10 +23,7 @@ function surfaceLocation(position: Cartesian3): Cartographic {
   return location;
 }
 
-/**
- * 累加相邻顶点的 WGS84 测地线距离，返回 m；忽略高度，不自动闭合路径。
- * 空路径或单点的长度为零。Cesium 的 Vincenty 实现不适用于接近对跖点的长距离段。
- */
+/** 累加相邻顶点间的 WGS84 椭球距离（m），忽略高度。接近对跖点时，Vincenty 算法可能不收敛。 */
 export function measureSurfaceDistance(positions: readonly Cartesian3[]): number {
   const locations = positions.map(surfaceLocation);
   return locations.reduce((total: number, location: Cartographic, index: number): number => {
@@ -43,12 +39,7 @@ export function measureSurfaceDistance(positions: readonly Cartesian3[]): number
   }, 0);
 }
 
-/**
- * 将顶点投影到中心点的局部 ENU 切平面，再用鞋带公式求面积。
- * 仅面向不自交、跨度不超过 100 km 的小范围多边形，不是椭球精确面积。
- * 接受开放或首尾闭合的环；连续重复点不参与中心计算，避免同一边界得到不同面积。
- * 顶点高度保留，但投影后的 up 分量不进入面积公式；调用方应通过 span 判断适用范围。
- */
+/** 取顶点中心的 ENU 平面，用鞋带公式估算简单多边形的投影面积。用 span 判断是否超出建议的 100 km 跨度。 */
 export function measureLocalPolygon(positions: readonly Cartesian3[]): PolygonMeasurement {
   positions.forEach((position: Cartesian3): void => { surfaceLocation(position); });
   const vertices = positions.filter((position: Cartesian3, index: number): boolean => index === 0 || !Cartesian3.equals(position, positions[index - 1]));
@@ -80,12 +71,10 @@ export function measureLocalPolygon(positions: readonly Cartesian3[]): PolygonMe
   return { area: Math.abs(twiceArea) / 2, span };
 }
 
-/** 将以 m 表示的测量结果转成读数；达到 1 km 后保留两位小数。 */
 export function formatDistance(meters: number): string {
   return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${meters.toFixed(1)} m`;
 }
 
-/** 将以 m² 表示的测量结果转成读数；达到 1 km² 后保留三位小数。 */
 export function formatArea(squareMeters: number): string {
   return squareMeters >= 1_000_000
     ? `${(squareMeters / 1_000_000).toFixed(3)} km²`

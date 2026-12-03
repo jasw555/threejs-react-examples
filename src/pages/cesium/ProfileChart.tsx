@@ -3,11 +3,7 @@ import styles from "./index.module.scss";
 
 export interface ProfileChartProps { chart: ExampleChart }
 
-/**
- * 将地形采样结果投影为 SVG 曲线，图表与三维剖线共用原始高程数据。
- * 剖线为了可见性额外抬高的显示高度不会进入本图；横轴为沿线累计距离。
- * 先排除无效样本，避免单个 NaN 让整条 SVG path 失效；至少两个样本才绘制连线。
- */
+/** 曲线使用地形采样高程，三维剖线另有显示偏移。 */
 export function ProfileChart({ chart }: ProfileChartProps): React.JSX.Element | null {
   const points = chart.points.filter((point): boolean => Number.isFinite(point.x) && Number.isFinite(point.y));
   if (points.length < 2) return null;
@@ -15,8 +11,7 @@ export function ProfileChart({ chart }: ProfileChartProps): React.JSX.Element | 
   const maximumX = Math.max(...points.map((point): number => point.x));
   const minimumY = Math.min(0, ...points.map((point): number => point.y));
   const maximumY = Math.max(...points.map((point): number => point.y));
-  // SVG 的 y 轴向下，高程向上，因此用底部坐标减去归一化高度。
-  // 固定 viewBox 为坐标轴文字预留边距，CSS 只缩放显示尺寸，不改变采样数据。
+  // SVG 的 y 轴向下，高程从图底向上绘制。
   const path = points.map((point, index: number): string => `${index === 0 ? "M" : "L"}${40 + (point.x - minimumX) / Math.max(1, maximumX - minimumX) * 366},${118 - (point.y - minimumY) / Math.max(1, maximumY - minimumY) * 96}`).join(" ");
   return <aside className={styles.profileChart} aria-label={chart.title}>
     <div><strong>{chart.title}</strong><span>{points.length} 个采样点</span></div>

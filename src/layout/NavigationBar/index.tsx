@@ -47,7 +47,7 @@ function NavigationBar(): React.JSX.Element {
     <div className={styles.container}>
       <Link className={styles.brand} to="/" aria-label="WebGL 示例首页">
         <span className={styles.brandIcon} aria-hidden="true">W</span>
-        <span><strong>WebGL 示例</strong><small>EXPLORE IN 3D</small></span>
+        <strong>WebGL 示例</strong>
       </Link>
 
       <div className={styles.engines} role="group" aria-label="切换示例引擎">
@@ -84,7 +84,7 @@ function NavigationBar(): React.JSX.Element {
         {filtered.length === 0 && <p className={styles.empty} role="status">未找到匹配的示例<br /><span>试试其他名称或分类</span></p>}
       </div>
 
-      <div className={styles.footer}><span className={styles.statusDot} />{examples.length} 个示例<span>自由探索三维世界</span></div>
+      <div className={styles.footer}><span className={styles.statusDot} />{examples.length} 个示例</div>
     </div>
   );
 }

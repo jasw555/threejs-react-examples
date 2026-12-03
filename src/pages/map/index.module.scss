@@ -1,7 +1,4 @@
-// 中国地图页面样式：Canvas 作为底层，暗角、标题、状态、信息面板和工具栏作为 DOM 覆盖层。
-// 所有类名都通过 CSS Module 局部化，避免与其他示例页面的同名面板互相污染。
 .container {
-  // 页面本身占满 Layout 的 main 区域，并建立独立层叠上下文承载 WebGL 和 DOM 覆盖层。
   position: relative;
   width: 100%;
   height: 100%;
@@ -23,7 +20,6 @@
 
 .canvas {
   z-index: 0;
-  // Canvas 默认可能带有行内基线间隙，display:block 可以确保它严丝合缝地填满容器。
   display: block;
   width: 100% !important;
   height: 100% !important;
@@ -68,9 +64,7 @@
 .pointDetails { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 12px; margin: 20px 0 15px; }
 .pointDetails dt { color: #83a5bb; font-size: 10px; }
 .pointDetails dd { margin: 5px 0 0; color: #ddf5ff; font-size: 13px; font-variant-numeric: tabular-nums; }
-.pointDescription { margin: 0; padding-top: 12px; border-top: 1px solid #8bdcff1c; color: #88a9bc; font-size: 11px; line-height: 1.7; }
 
-// 暗角位于 Canvas 上方但不接收事件，既提升面板对比度又不影响地图点击和拖拽。
 .vignette {
   position: absolute;
   z-index: 1;
@@ -81,7 +75,7 @@
     radial-gradient(ellipse at center, transparent 42%, rgba(2, 8, 20, 0.38) 100%);
 }
 
-// 标题与资源状态悬浮在地图上方，pointer-events 由子元素按需重新开启。
+// 标题层让拖拽穿透到地图，只有控件接收指针。
 .header {
   position: absolute;
   z-index: 2;
@@ -123,7 +117,6 @@
   line-height: 1.7;
 }
 
-// 根据 data-state 改变指示点颜色，区分 GeoJSON/贴图的加载结果。
 .status {
   --status-color: #ffd166;
 
@@ -154,7 +147,6 @@
   }
 }
 
-// 轻量状态动画只作用于 DOM，不增加地图场景的渲染负担。
 .statusDot {
   width: 7px;
   height: 7px;
@@ -166,7 +158,6 @@
   animation: statusPulse 2.4s ease-in-out infinite;
 }
 
-// 信息面板展示当前选中省份和交互提示，默认不拦截地图拖拽。
 .infoPanel {
   position: absolute;
   z-index: 2;
@@ -202,7 +193,6 @@
   }
 }
 
-// 读数区域用上边框与说明文本分隔，并使用等宽数字避免数值变化时抖动。
 .readouts {
   display: flex;
   gap: 16px;
@@ -220,7 +210,6 @@
   }
 }
 
-// 底部工具栏承载操作提示和“重置视角”按钮。
 .toolbar {
   position: absolute;
   z-index: 3;
@@ -245,7 +234,6 @@
   white-space: nowrap;
 }
 
-// 只有按钮本身接收事件，外层工具栏可以继续保持清晰的视觉层级。
 .resetButton {
   display: inline-flex;
   align-items: center;
@@ -285,7 +273,6 @@
   }
 }
 
-// R3F 无法创建 WebGL 时使用同尺寸占位，向用户解释如何恢复硬件加速。
 .canvasFallback {
   display: grid;
   width: 100%;
@@ -310,7 +297,6 @@
   }
 }
 
-// 移动端把状态压到标题右上角，底部工具栏拉伸到两侧边距之间。
 @media (max-width: 720px) {
   .pointLegend { top: 67px; right: 16px; left: 16px; justify-content: flex-end; font-size: 9px; }
   .pointPanel { top: auto; bottom: 76px; right: 16px; left: 16px; width: auto; max-height: calc(100% - 176px); padding: 12px 15px; }

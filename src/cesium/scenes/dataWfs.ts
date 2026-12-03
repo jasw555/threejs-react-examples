@@ -30,7 +30,7 @@ export function setupWfsData(viewer: Viewer, report: (message: string) => void):
   const load = async (): Promise<void> => {
     const request = requests.begin();
     if (!request) return;
-    report("正在请求公开 GeoServer WFS 2.0 GetFeature，需要网络…");
+    report("正在请求 WFS 州界数据…");
     try {
       const response = await fetch(WFS_URL, { signal: request.signal });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -50,7 +50,7 @@ export function setupWfsData(viewer: Viewer, report: (message: string) => void):
       }
       source = loaded;
       viewer.camera.setView({ destination: Rectangle.fromDegrees(-127, 23, -65, 51) });
-      report(`已通过 WFS 加载 ${json.features.length} 个美国州界示例要素（topp:states）。数据来自 GeoSolutions 示例服务，非实时数据。`);
+      report(`已从 GeoSolutions 加载 ${json.features.length} 个美国州界要素（topp:states）。`);
     } catch (error: unknown) {
       if (request.isCurrent()) {
         removeSource();
@@ -59,7 +59,7 @@ export function setupWfsData(viewer: Viewer, report: (message: string) => void):
       }
     } finally { request.finish(); }
   };
-  report("当前为本地地球；点击按钮发送公开 GeoServer WFS 请求，返回的 GeoJSON 将直接渲染。");
+  report("点击加载按钮，从 GeoSolutions 获取美国州界。");
   return {
     actions: [
       { label: "加载公开 WFS", run: (): void => { void load(); } },
@@ -76,8 +76,8 @@ export function setupWfsData(viewer: Viewer, report: (message: string) => void):
         const properties: unknown = entity?.properties?.getValue(viewer.clock.currentTime);
         if (typeof properties === "object" && properties !== null && "STATE_NAME" in properties && typeof properties.STATE_NAME === "string") {
           viewer.selectedEntity = entity;
-          report(`首条 WFS 要素：${properties.STATE_NAME}；属性读取自服务返回值。`);
-        } else report("请先成功加载公开 WFS 要素。");
+          report(`第一个州为 ${properties.STATE_NAME}。`);
+        } else report("请先加载州界数据。");
       } },
     ],
     sliders: [{ id: "wfs-opacity", label: "要素透明度", min: 0.1, max: 1, step: 0.05, value: opacity, onChange: (value: number): void => {

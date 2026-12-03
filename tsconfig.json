@@ -1,5 +1,4 @@
 {
-  // 项目入口配置只负责串联浏览器应用和 Node/Vite 两套子配置。
   "files": [],
   "references": [
     { "path": "./tsconfig.app.json" },

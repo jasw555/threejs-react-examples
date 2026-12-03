@@ -32,7 +32,7 @@ export function ParticlesExample({ onReset }: ExamplePageProps): React.JSX.Eleme
   const [size, setSize] = useState(0.035);
   const [speed, setSpeed] = useState(1);
   const [paused, setPaused] = useState(false);
-  return <ExampleLayout id="particles" onReset={onReset} status={`${count.toLocaleString()} 个合成粒子 · 四旋臂星系 · ${paused ? "已暂停" : "旋转中"}`} controls={<>
+  return <ExampleLayout id="particles" onReset={onReset} status={`${count.toLocaleString()} 颗粒子 · 四旋臂星系 · ${paused ? "已暂停" : "旋转中"}`} controls={<>
     <NumberControl label="粒子数量" value={count} min={2000} max={30_000} step={2000} onChange={setCount} />
     <NumberControl label="粒子大小" value={size} min={0.015} max={0.09} step={0.005} onChange={setSize} />
     <NumberControl label="旋转速度" value={speed} min={0.1} max={3} step={0.1} unit="×" onChange={setSpeed} />

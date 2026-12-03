@@ -46,13 +46,13 @@ export async function setupClustering(viewer: Viewer, report: (message: string) 
     if (active()) viewer.camera.setView({ destination: Cartesian3.fromDegrees(114.12, 30.51, 150_000) });
   };
   overview();
-  report("360 个合成站点已载入；图钉数字为该聚合包含的真实点数，放大后自动拆分。");
+  report("已载入 360 个站点。图钉数字是聚合的站点数，放大地图可展开。");
   return {
     actions: [
       { label: "开启 / 关闭聚合", run: (): void => {
         if (!active()) return;
         source.clustering.enabled = !source.clustering.enabled;
-        report(source.clustering.enabled ? "聚合已开启；数字图钉展示分组后的站点数量。" : "聚合已关闭，显示全部 360 个合成站点。");
+        report(source.clustering.enabled ? "聚合已开启，图钉显示组内站点数。" : "聚合已关闭，显示全部 360 个站点。");
         viewer.scene.requestRender();
       } },
       { label: "放大查看单点", run: (): void => { if (active()) viewer.camera.setView({ destination: Cartesian3.fromDegrees(113.9, 30.4, 18_000) }); } },
@@ -110,7 +110,7 @@ export function setupPointPrimitives(viewer: Viewer, report: (message: string) =
         if (!active()) return;
         classified = !classified;
         for (let index = 0; index < samples.length; index += 1) points.get(index).color = colorFor(samples[index].value);
-        report(classified ? "颜色按合成强度属性渐变，红色代表较高数值。" : "所有点使用统一青绿色。点位与数量保持不变。");
+        report(classified ? "颜色按合成强度属性渐变，红色代表较高数值。" : "所有点使用同一种青绿色。");
         viewer.scene.requestRender();
       } },
       { label: "批量点总览", run: overview },

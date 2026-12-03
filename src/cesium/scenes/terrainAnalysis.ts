@@ -111,9 +111,9 @@ async function setupProfile(viewer: Viewer, report: Reporter): Promise<ExampleSe
   entities.push(...samplePoints);
   focusTerrain(viewer);
   const heights = samples.map((sample: Cartographic): number => sample.height);
-  report(`合成 DEM 真实瓦片采样 · L${TERRAIN_SAMPLE_LEVEL} · ${samples.length} 点 · 距离 ${(distance / 1000).toFixed(2)} km · 高程 ${Math.min(...heights).toFixed(0)}–${Math.max(...heights).toFixed(0)} m。剖线显示抬高 ${PROFILE_DISPLAY_OFFSET} m，受山体遮挡段淡色显示，图表仍为采样原值；每 200 m 一条等高线，不代表实测地形。`);
+  report(`剖线长 ${(distance / 1000).toFixed(2)} km，高程 ${Math.min(...heights).toFixed(0)}–${Math.max(...heights).toFixed(0)} m。地图上的线抬高了 ${PROFILE_DISPLAY_OFFSET} m，图表显示 L${TERRAIN_SAMPLE_LEVEL} 采样高程。`);
   return {
-    chart: { title: "地形剖面 · 合成 DEM 采样", xLabel: "距离 / km", yLabel: "高程 / m", points: samples.map((sample: Cartographic, index: number) => ({ x: distance * index / (samples.length - 1) / 1000, y: sample.height })) },
+    chart: { title: "地形高程剖面", xLabel: "距离 / km", yLabel: "高程 / m", points: samples.map((sample: Cartographic, index: number) => ({ x: distance * index / (samples.length - 1) / 1000, y: sample.height })) },
     actions: [
       { label: "显示 / 隐藏采样点", run: (): void => { if (viewer.isDestroyed()) return; samplePoints.forEach((point: Entity): void => { point.show = !point.show; }); viewer.scene.requestRender(); } },
       { label: "重置视角", run: (): void => focusTerrain(viewer) },
@@ -138,8 +138,8 @@ async function setupClamp(viewer: Viewer, report: Reporter): Promise<ExampleSess
   }));
   const entities = [line, ...markers];
   const status = (): void => report(clamped
-    ? "实体点使用 CLAMP_TO_GROUND，折线使用 clampToGround；当前贴合合成山地。切换可比较固定 3800 m 高程。"
-    : "当前为固定椭球高程 3800 m，点与线均悬空；再次切换恢复真实地形贴合。地形为合成 DEM。");
+    ? "点和折线随山势起伏。切换后可与固定高程对照。"
+    : "点和折线固定在椭球高程 3800 m。");
   focusTerrain(viewer); status();
   return { actions: [
     { label: "切换贴地 / 固定高程", run: (): void => {
@@ -158,7 +158,7 @@ async function setupClamp(viewer: Viewer, report: Reporter): Promise<ExampleSess
 
 /**
  * 在 ECEF 中连两端的直线，再把每个采样位置转回经纬度与椭球高程比较地形净空。
- * generation 丢弃连续拖动控件产生的旧结果；它是离散通视，不是地表测地线或完整可视域。
+ * 拖动滑块时采样请求会重叠，generation 用来丢弃晚到的旧结果。
  */
 async function setupSightline(viewer: Viewer, report: Reporter): Promise<ExampleSession> {
   const terrain = configureTerrain(viewer);
@@ -185,7 +185,7 @@ async function setupSightline(viewer: Viewer, report: Reporter): Promise<Example
     if (split > 0) entities.push(viewer.entities.add({ polyline: { positions: ray.slice(0, split + 1), width: 5, arcType: ArcType.NONE, material: Color.LIME, depthFailMaterial: Color.LIME.withAlpha(0.45) } }));
     if (result.firstBlocked !== null) entities.push(viewer.entities.add({ polyline: { positions: ray.slice(split), width: 5, arcType: ArcType.NONE, material: Color.ORANGERED, depthFailMaterial: Color.ORANGERED.withAlpha(0.7) } }));
     entities.push(marker(viewer, start, `A · 离地 ${observerHeight} m`, Color.LIME), marker(viewer, end, `B · 离地 ${targetHeight} m`, Color.ORANGE));
-    report(`${result.firstBlocked === null ? "采样范围内可通视" : "检测到地形遮挡"} · 最小净空 ${result.minimumClearance.toFixed(0)} m · 129 点、L${TERRAIN_SAMPLE_LEVEL} 合成 DEM。绿线至首个遮挡，红线表示其后视线；仅离散地形通视，可能漏过窄障碍，不含建筑或完整可视域。`);
+    report(`${result.firstBlocked === null ? "采样范围内未发现遮挡" : "红线从首个地形遮挡处开始"}。最小净空 ${result.minimumClearance.toFixed(0)} m。沿线取 129 点采样，较窄的山脊可能漏过。`);
     viewer.scene.requestRender();
   };
   const refresh = (): void => { if (!disposed && !viewer.isDestroyed()) void recompute().catch((error: unknown): void => { if (!disposed && !viewer.isDestroyed()) report(error instanceof Error ? error.message : "通视采样失败。"); }); };

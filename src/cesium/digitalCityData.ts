@@ -1,4 +1,4 @@
-/** 原创合成城区，使用局部 ENU 米坐标；布局及指标均不代表真实上海数据。 */
+/** 星港的布局和运行指标由固定种子生成，位置使用局部 ENU 坐标（m）。 */
 export interface CityPoint { x: number; y: number }
 
 export interface CityBuilding {

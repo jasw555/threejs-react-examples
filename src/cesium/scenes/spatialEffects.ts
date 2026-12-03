@@ -64,7 +64,7 @@ function setupSatellite(viewer: Viewer, report: Reporter): ExampleSession {
     if (following) focus(viewer, state.position, 2_200_000, -0.7);
     viewer.scene.requestRender();
   };
-  const status = (): void => report(`合成 55° 倾角圆轨道 · 标称高度 ${altitude / 1000} km · 周期 ${(demoOrbitState(0, altitude).period / 60).toFixed(1)} min · ${speed}×。青线为未来一圈轨道、橙线为地面投影；考虑匀速地球自转，非真实卫星轨道预报。`);
+  const status = (): void => report(`圆轨道倾角 55°，标称高度 ${altitude / 1000} km，周期 ${(demoOrbitState(0, altitude).period / 60).toFixed(1)} min，播放速度 ${speed}×。青线为轨道，橙线为地面投影。`);
   const removeFrame = viewer.scene.preUpdate.addEventListener((): void => {
     if (disposed || viewer.isDestroyed()) return;
     const now = performance.now(); const delta = Math.min((now - previous) / 1000, 0.1); previous = now;
@@ -121,7 +121,7 @@ function setupSensors(viewer: Viewer, report: Reporter): ExampleSession {
     if (axis.polyline) axis.polyline.positions = new ConstantProperty([apex, Cartesian3.add(apex, Cartesian3.multiplyByScalar(direction, range, new Cartesian3()), new Cartesian3())]);
     viewer.scene.requestRender();
   };
-  const status = (): void => report(`原生圆锥传感器 · 视场角 36° · 方位 ${heading.toFixed(0)}° · 俯仰 ${pitch}° · 量程 ${range} m。圆锥表示视场体积，地下部分被地球遮挡；不包含地形可视域分析。`);
+  const status = (): void => report(`视场角 36° · 方位 ${heading.toFixed(0)}° · 俯仰 ${pitch}° · 量程 ${range} m。圆锥表示传感器的几何视场。`);
   const removeFrame = viewer.scene.preUpdate.addEventListener((): void => {
     if (disposed || viewer.isDestroyed()) return;
     const now = performance.now(); const delta = Math.min((now - previous) / 1000, 0.1); previous = now;
@@ -161,7 +161,7 @@ function setupWater(viewer: Viewer, report: Reporter): ExampleSession {
   const shore = viewer.entities.add({ rectangle: { coordinates, height: 26, fill: false, outline: true, outlineColor: Color.fromCssColorString("#c6c1a0") } });
   const focusWater = (): void => focus(viewer, Cartesian3.fromDegrees(114.302, 30.591, 25), 5100, -0.4);
   focusWater();
-  report("原生 Water 材质 · 使用 Cesium 自带本地水法线纹理。波纹改变表面法线与高光，不改变几何高度，也不模拟真实水动力。");
+  report("水面高度固定。调整波纹后，可以看到水面高光随法线变化。");
   let disposed = false;
   const update = (name: "amplitude" | "frequency" | "animationSpeed", value: number): void => {
     if (disposed || viewer.isDestroyed()) return;
@@ -211,7 +211,7 @@ function setupUnderground(viewer: Viewer, report: Reporter): ExampleSession {
     if (disposed || viewer.isDestroyed()) return;
     groups.forEach((group): void => group.entities.forEach((entity: Entity): void => { entity.show = category === "all" || category === group.category; }));
     viewer.scene.requestRender();
-    report(`${category === "all" ? "全部管线" : category === "water" ? "供水管线" : "电力管线"} · 合成地下管网；青色 -80 m、橙色 -140 m。原生管线体与节点通过透明地球显示，深度仅为演示值。`);
+    report(`${category === "all" ? "全部管线" : category === "water" ? "供水管线" : "电力管线"}。青色管线的标高为 −80 m，橙色为 −140 m。`);
   };
   filter("all"); focus(viewer, position(0, 0, -80), 2300, -0.6);
   return { actions: [
@@ -246,7 +246,7 @@ function setupAtmosphere(viewer: Viewer, report: Reporter): ExampleSession {
   let disposed = false;
   const refresh = (): void => { if (!disposed && !viewer.isDestroyed()) viewer.scene.requestRender(); };
   globeView(viewer);
-  report("真实大气散射、雾和地球光照参数。全球视角观察昼夜分界与大气边缘，近地视角观察雾；时间以 UTC 表示。");
+  report("拉远看昼夜分界和大气边缘，拉近看雾。时间为 UTC。");
   return { actions: [
     { label: "大气开关", run: (): void => { if (disposed || viewer.isDestroyed()) return; globe.showGroundAtmosphere = !globe.showGroundAtmosphere; if (sky) sky.show = globe.showGroundAtmosphere; refresh(); } },
     { label: "地球光照开关", run: (): void => { if (disposed || viewer.isDestroyed()) return; globe.enableLighting = !globe.enableLighting; refresh(); } },

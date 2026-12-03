@@ -1,4 +1,3 @@
-/** 只保留命中判定需要的指针数据，测试无需创建浏览器 PointerEvent。 */
 interface PointerPosition { pointerId: number; clientX: number; clientY: number }
 interface PointerStart extends PointerPosition { button: number; isPrimary: boolean }
 interface Gesture extends PointerPosition { maxDistance: number; released: boolean }

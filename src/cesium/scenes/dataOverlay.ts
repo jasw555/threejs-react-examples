@@ -53,7 +53,7 @@ export async function setupImageOverlay(viewer: Viewer, report: (message: string
   const active = (): boolean => !disposed && !viewer.isDestroyed();
   const focus = (): void => { if (active()) viewer.camera.setView({ destination: Rectangle.fromDegrees(113.45, 29.95, 114.85, 31.15) }); };
   focus();
-  report("本地 Canvas 影像已通过 SingleTileImageryProvider 配准到 113.8°–114.5°E、30.2°–30.9°N；颜色为合成演示数据。");
+  report("影像覆盖东经 113.8°–114.5°、北纬 30.2°–30.9°。白点标出四个角。");
   return {
     actions: [
       { label: "显示 / 隐藏配准影像", run: (): void => { if (active()) { layer.show = !layer.show; viewer.scene.requestRender(); } } },

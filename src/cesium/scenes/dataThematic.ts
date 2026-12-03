@@ -38,7 +38,7 @@ export async function setupThematicData(viewer: Viewer, report: (message: string
       entity.polygon.height = new ConstantProperty(1500);
       entity.polygon.material = new ColorMaterialProperty((classified ? colors[category] : colors[0]).withAlpha(opacity));
     }
-    report(classified ? `30 个合成分区，按 score 属性分级：青色 <${threshold / 2}（${counts[0]} 区）；黄色 ≥${threshold / 2} 且 <${threshold}（${counts[1]} 区）；红色 ≥${threshold}（${counts[2]} 区）。` : "当前统一着色；切回属性分级可比较各合成分区的模拟指标。");
+    report(classified ? `按分值着色。青色低于 ${threshold / 2}（${counts[0]} 区），黄色从 ${threshold / 2} 到 ${threshold} 以下（${counts[1]} 区），红色从 ${threshold} 起（${counts[2]} 区）。` : "当前为统一颜色。切换分级着色可比较各区分值。");
     viewer.scene.requestRender();
   };
   update();
@@ -54,7 +54,7 @@ export async function setupThematicData(viewer: Viewer, report: (message: string
           const value = readSampleScore(properties);
           if (value !== undefined && value > maximum) { maximum = value; viewer.selectedEntity = entity; }
         }
-        report(`${viewer.selectedEntity?.name ?? "合成分区"} 的模拟 score 为 ${maximum}；该指标仅用于属性分级演示。`);
+        report(`${viewer.selectedEntity?.name ?? "合成分区"}的分值最高，为 ${maximum}。`);
       } },
     ],
     sliders: [

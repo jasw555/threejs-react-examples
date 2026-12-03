@@ -42,7 +42,7 @@ export function setupOnlineData(id: string, viewer: Viewer, report: (message: st
   const load = async (): Promise<void> => {
     const request = requests.begin();
     if (!request) return;
-    report(`正在连接 NASA GIBS 公开 ${protocol}，此操作需要网络…`);
+    report(`正在连接 NASA GIBS ${protocol}…`);
     try {
       // 先验证真实影像响应，避免服务返回的 XML 错误页被当成瓦片挂载。
       const response = await fetch(wmts ? `${WMTS_ROOT}/0/0/0.jpeg` : WMS_PROBE, { signal: request.signal });
@@ -58,14 +58,14 @@ export function setupOnlineData(id: string, viewer: Viewer, report: (message: st
         // 旧图层迟到的错误不能隐藏用户随后加载成功的新图层。
         if (!active() || online !== layer) return;
         layer.show = false;
-        report(`公开 ${protocol} 瓦片加载失败，已显示本地地球；可点击加载按钮重试。`);
+        report(`${protocol} 瓦片加载失败，已恢复本地底图。点击加载按钮可重试。`);
         viewer.scene.requestRender();
       });
       online = layer;
       viewer.imageryLayers.add(layer);
       online.alpha = opacity;
       viewer.scene.requestRender();
-      report(`已接入 NASA GIBS ${protocol}：Blue Marble 影像。${wmts ? "EPSG:3857，矩阵级别 0–8。" : "WMS 1.1.1，EPSG:4326。"}底图为公开影像，非实时观测。`);
+      report(`NASA GIBS 的 Blue Marble 影像已加载。${wmts ? "EPSG:3857，瓦片级别 0–8。" : "WMS 1.1.1，EPSG:4326。"}`);
     } catch (error: unknown) {
       if (request.isCurrent()) {
         if (online) online.show = false;
@@ -76,7 +76,7 @@ export function setupOnlineData(id: string, viewer: Viewer, report: (message: st
       request.finish();
     }
   };
-  report(`当前为本地地球。点击“加载公开 ${protocol}”连接 NASA GIBS；在线图层需要网络。`);
+  report(`当前显示本地底图。点击“加载公开 ${protocol}”获取 NASA GIBS 影像。`);
   return {
     actions: [
       { label: `加载公开 ${protocol}`, run: (): void => { void load(); } },
@@ -84,7 +84,7 @@ export function setupOnlineData(id: string, viewer: Viewer, report: (message: st
         if (!active()) return;
         requests.cancel();
         clearLayer();
-        report(`已显示本地地球；可再次加载公开 ${protocol}。`);
+        report(`已切回本地底图。`);
         viewer.scene.requestRender();
       } },
       { label: "定位中国", run: (): void => { if (active()) viewer.camera.setView({ destination: Cartesian3.fromDegrees(105, 30, 5_000_000) }); } },

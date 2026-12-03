@@ -1,13 +1,4 @@
-/**
- * Rapier 物理交互示例。
- *
- * 这个页面参考官方 physics_rapier_basic 示例，使用项目已有的 @react-three/rapier
- * 将 Three.js 场景对象和 Rapier 刚体绑定起来。地面是 fixed 刚体，方块和小球是 dynamic
- * 刚体，物理引擎负责重力、碰撞、摩擦和弹性，React 只负责声明初始结构和控制面板。
- *
- * 所有内容仍然保留在一个页面文件中；Physics 的 debug 开关可以直接显示碰撞体轮廓，
- * 方便把“可见网格”和“物理碰撞形状”对应起来。
- */
+/** 参考 Three.js 的 physics_rapier_basic。 */
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Canvas, type ThreeEvent } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
@@ -24,24 +15,16 @@ import { configureRenderer } from "@/three/renderer";
 import { createCanvasEvents } from "@/three/createCanvasEvents";
 import styles from "./index.module.scss";
 
-/** 重力滑块的下限；设为 0 可以观察没有竖直重力时的碰撞状态。 */
 const MIN_GRAVITY = 0;
-/** 重力滑块的上限；高于地球重力，便于快速观察下落和堆叠变化。 */
 const MAX_GRAVITY = 18;
-/** 默认使用地球表面附近的重力加速度，单位是世界单位/秒²。 */
 const DEFAULT_GRAVITY = 9.81;
 
-/** 动态方块的静态出生数据；重置物理世界时会从这些位置重新开始。 */
 interface IBoxBodyData {
-  /** 刚体初始位置，单位是物理世界单位。 */
   position: [number, number, number];
-  /** 刚体初始旋转，单位是弧度。 */
   rotation: [number, number, number];
-  /** 可见网格颜色，不影响碰撞形状。 */
   color: string;
 }
 
-/** 20 个动态方块构成不规则堆叠，另有 1 个黄色小球用于冲量交互。 */
 const BOX_BODY_DATA: readonly IBoxBodyData[] = Array.from(
   { length: 20 },
   (_, index): IBoxBodyData => {
@@ -64,22 +47,18 @@ const BOX_BODY_DATA: readonly IBoxBodyData[] = Array.from(
   },
 );
 
-/** Rapier 物理示例页面。 */
 function PhysicsDemo(): React.JSX.Element {
   const rendererRef = useRef<WebGLRenderer | null>(null);
   const impulseBodyRef = useRef<RapierRigidBody | null>(null);
 
-  // 改变 simulationKey 会重新创建 Physics 子树，作为最可靠的“重置世界”方式。
+  // 重建物理世界可恢复初始姿态，同时清掉速度和碰撞状态。
   const [simulationKey, setSimulationKey] = useState(0);
   const [gravity, setGravity] = useState(DEFAULT_GRAVITY);
   const [paused, setPaused] = useState(false);
   const [debug, setDebug] = useState(false);
   const [collisionCount, setCollisionCount] = useState(0);
 
-  /**
-   * 给小球施加一个向上和向前的冲量。
-   * applyImpulse 的第二个参数 true 表示立即唤醒休眠中的刚体。
-   */
+  /** 第二个参数唤醒已休眠的刚体，使这次冲量立即生效。 */
   const handleImpulse = useCallback((): void => {
     impulseBodyRef.current?.applyImpulse(
       { x: 1.4, y: 5.8, z: -2.2 },
@@ -87,7 +66,6 @@ function PhysicsDemo(): React.JSX.Element {
     );
   }, []);
 
-  /** 重新创建世界并清空碰撞计数；重力、暂停和 debug 选项保留。 */
   const handleReset = useCallback((): void => {
     setSimulationKey((current) => current + 1);
     setCollisionCount(0);
@@ -99,11 +77,8 @@ function PhysicsDemo(): React.JSX.Element {
     <section className={styles.container} aria-label="Three.js Rapier 物理示例">
       <Canvas events={createCanvasEvents}
         className={styles.canvas}
-        // 使用 BasicShadowMap 避免 Three.js r185 对旧 PCFSoftShadowMap 的弃用提示，
-        // 同时保留本 Demo 需要的阴影关系和较低的实时计算成本。
         shadows="basic"
         camera={{
-          // 相机从斜上方观察堆叠物体，target 会放在物理场景的中部。
           position: [8.5, 6.6, 10.5],
           fov: 48,
           near: 0.1,
@@ -124,7 +99,6 @@ function PhysicsDemo(): React.JSX.Element {
       >
         <color attach="background" args={["#091321"]} />
 
-        {/* HemisphereLight 提供柔和的上下方向颜色，DirectionalLight 负责投射阴影。 */}
         <hemisphereLight
           args={["#d7edff", "#172439", 1.7]}
         />
@@ -140,13 +114,6 @@ function PhysicsDemo(): React.JSX.Element {
           shadow-camera-bottom={-10}
         />
 
-        {/*
-         * Physics 是物理世界的上下文：
-         * - gravity 控制世界重力向量；
-         * - colliders=false 关闭自动碰撞体，下面为每个网格明确声明碰撞体；
-         * - paused 可以暂停模拟但保留当前刚体位置；
-         * - debug 显示 Rapier 实际使用的碰撞形状。
-         */}
         <Physics
           key={simulationKey}
           gravity={[0, -gravity, 0]}
@@ -154,7 +121,6 @@ function PhysicsDemo(): React.JSX.Element {
           paused={paused}
           debug={debug}
         >
-          {/* 地面是质量为 0 的 fixed 刚体，只参与碰撞，不会被动态物体推动。 */}
           <RigidBody type="fixed" colliders={false} position={[0, -0.25, 0]}>
             <mesh receiveShadow>
               <boxGeometry args={[13, 0.5, 13]} />
@@ -163,7 +129,7 @@ function PhysicsDemo(): React.JSX.Element {
             <CuboidCollider args={[6.5, 0.25, 6.5]} />
           </RigidBody>
 
-          {/* 三面不可见墙体限制物体飞出观察区域；可在 debug 模式下看到它们的碰撞框。 */}
+          {/* 三面隐藏的碰撞墙限制运动范围，开启调试即可查看。 */}
           <RigidBody type="fixed" colliders={false}>
             <CuboidCollider args={[6.5, 3.5, 0.15]} position={[0, 3.25, -6.35]} />
             <CuboidCollider args={[0.15, 3.5, 6.5]} position={[-6.35, 3.25, 0]} />
@@ -193,10 +159,6 @@ function PhysicsDemo(): React.JSX.Element {
             </RigidBody>
           ))}
 
-          {/*
-           * 小球单独保留 ref，点击它或右侧按钮都可以调用 Rapier 原生 applyImpulse。
-           * BallCollider 的半径必须和可见 SphereGeometry 大致匹配，否则会出现穿透或悬空。
-           */}
           <RigidBody
             ref={impulseBodyRef}
             colliders={false}
@@ -207,7 +169,7 @@ function PhysicsDemo(): React.JSX.Element {
           >
             <mesh castShadow onClick={(event: ThreeEvent<MouseEvent>): void => {
               event.stopPropagation();
-              // 拖动镜头后指针仍落在球上时，R3F 也会产生 click；仅短距离点击施加冲量。
+              // 拖动相机后仍可能点中球，按位移排除这类点击。
               if (event.delta <= 3) handleImpulse();
             }}>
               <sphereGeometry args={[0.48, 24, 16]} />
@@ -244,7 +206,7 @@ function PhysicsDemo(): React.JSX.Element {
           <p className={styles.eyebrow}>SIMULATION / 06</p>
           <h1>物理世界</h1>
           <p className={styles.description}>
-            让 Rapier 接管重力、碰撞、摩擦和弹性。点击黄色小球或按钮施加冲量，观察刚体之间的真实碰撞。
+            点击黄色小球给它一个冲量，观察方块如何倒下。也可以调整重力，再试一次。
           </p>
           <div className={styles.tags}>
             <span>Rapier</span>

@@ -123,7 +123,7 @@ export async function setupLayers(id: string, viewer: Viewer, report: (message: 
     const original = { brightness: base.brightness, alpha: base.alpha };
     return {
       actions: [
-        { label: "本地自然地球", run: (): void => { if (disposed || viewer.isDestroyed()) return; if (online) online.show = false; viewer.scene.requestRender(); report("当前使用随 Cesium 安装的本地自然地球影像。放大后为低分辨率底图。"); } },
+        { label: "本地自然地球", run: (): void => { if (disposed || viewer.isDestroyed()) return; if (online) online.show = false; viewer.scene.requestRender(); report("当前为 Natural Earth II 底图，适合查看大范围地貌。"); } },
         { label: "OpenStreetMap", run: (): void => {
           if (disposed || viewer.isDestroyed()) return;
           if (online && onlineFailed) {
@@ -150,7 +150,7 @@ export async function setupLayers(id: string, viewer: Viewer, report: (message: 
           }
           online.show = true;
           viewer.scene.requestRender();
-          report("OpenStreetMap 在线底图需要网络；数据署名保留在画布底部。");
+          report("已切换到 OpenStreetMap 在线底图。");
         } },
       ],
       dispose: (): void => {

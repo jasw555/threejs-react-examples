@@ -1,4 +1,3 @@
-/** 原生指针捕获所需的最小接口，也便于不用浏览器验证取消交互的行为。 */
 export interface TransformPointerSurface extends EventTarget {
   hasPointerCapture: (pointerId: number) => boolean;
   releasePointerCapture: (pointerId: number) => void;

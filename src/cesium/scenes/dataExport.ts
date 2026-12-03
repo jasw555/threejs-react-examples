@@ -41,7 +41,7 @@ export async function setupGeoJsonExport(viewer: Viewer, report: (message: strin
   }, ScreenSpaceEventType.LEFT_CLICK);
   const setMode = (next: typeof mode): void => {
     mode = next;
-    report(next === "point" ? "点击地球移动黄色点。初始数据为合成演示数据。" : next === "line" ? "点击地球追加青色线顶点。" : "点击地球扩展橙色面的凸包范围，自动避免多边形自交。");
+    report(next === "point" ? "点击地球移动黄色点。" : next === "line" ? "点击地球追加青色线顶点。" : "点击地球扩展橙色面的凸包范围，自动避免多边形自交。");
   };
   draw();
   viewer.camera.setView({ destination: Rectangle.fromDegrees(113.4, 29.9, 114.9, 31.1) });
@@ -64,7 +64,7 @@ export async function setupGeoJsonExport(viewer: Viewer, report: (message: strin
       { label: "恢复合成数据", run: (): void => {
         if (!active()) return;
         draft = createGeoJsonDraft(); draw();
-        report("已恢复初始合成点、线、面；当前导出内容与画面一致。");
+        report("点、线和面已恢复到初始位置。");
       } },
     ],
     dispose: (): void => {

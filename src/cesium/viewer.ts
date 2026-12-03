@@ -8,11 +8,7 @@ declare global {
 
 export const CESIUM_ASSET_URL = new URL(`${import.meta.env.BASE_URL}cesium/`, document.baseURI).href;
 
-/**
- * 统一创建无需 token 的 Viewer：NaturalEarthII、Worker 和纹理由构建复制到同一本地路径。
- * 底图 provider 异步就绪，Viewer 本身同步返回；路由层负责监听渲染错误及最终 destroy。
- * 默认按需渲染且时钟静止，动画示例必须显式 requestRender 或临时开启连续帧并在退出时恢复。
- */
+/** 底图和 Worker 都从站点子目录加载。Viewer 按需渲染，动画场景自行请求后续帧。 */
 export function createViewer(container: HTMLDivElement, report: (message: string) => void): Viewer {
   window.CESIUM_BASE_URL = CESIUM_ASSET_URL;
   const baseLayer = ImageryLayer.fromProviderAsync(

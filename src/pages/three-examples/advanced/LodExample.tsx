@@ -35,7 +35,7 @@ export function LodExample({ onReset }: ExamplePageProps): React.JSX.Element {
   const [wireframe, setWireframe] = useState(true);
   const [level, setLevel] = useState(0);
   const names = ["高精度 64 × 32 分段", "中精度 16 × 8 分段", "低精度 8 × 4 分段"];
-  return <ExampleLayout id="lod" onReset={onReset} status={`当前：${names[level]}。真实 THREE.LOD 距离阈值 9 / 17，含 5% 滞回；也可用滚轮缩放。`} controls={<>
+  return <ExampleLayout id="lod" onReset={onReset} status={`当前为${names[level]}。距离阈值为 9 和 17，切换时留有 5% 的缓冲。`} controls={<>
     <NumberControl label="设置相机距离" value={distance} min={3} max={28} step={0.5} onChange={setDistance} />
     <ToggleControl label="线框观察复杂度" checked={wireframe} onChange={setWireframe} />
   </>}><SceneCanvas camera={[4, 2, 5]}><LodScene distance={distance} wireframe={wireframe} onLevel={setLevel} /></SceneCanvas></ExampleLayout>;

@@ -26,7 +26,7 @@ function GeometryExample({ onReset }: ExamplePageProps): React.JSX.Element {
   const [flat, setFlat] = useState(false);
   const segments = (detail + 1) * 8;
   // 细分数量通过 geometry.args 传给 R3F，参数变化时旧几何会被释放并重新构建。
-  return <ExampleLayout id="geometries" onReset={onReset} status="法线着色将表面朝向映射为 RGB；线框显示真实三角网。" controls={<>
+  return <ExampleLayout id="geometries" onReset={onReset} status="法线颜色表示表面朝向，线框勾出三角面。" controls={<>
     <SelectControl label="几何类型" value={shape} options={[{ label: "环面结", value: "torus" }, { label: "球体", value: "sphere" }, { label: "二十面体", value: "icosahedron" }, { label: "盒体", value: "box" }]} onChange={setShape} />
     <NumberControl label="细分等级" value={detail} min={0} max={4} step={1} onChange={setDetail} />
     <ToggleControl label="法线着色" checked={normal} onChange={setNormal} /><ToggleControl label="显示线框" checked={wireframe} onChange={setWireframe} /><ToggleControl label="平面着色" checked={flat} onChange={setFlat} />
@@ -44,7 +44,7 @@ function MaterialsExample({ onReset }: ExamplePageProps): React.JSX.Element {
   const [metalness, setMetalness] = useState(0.7);
   const [coat, setCoat] = useState(0.8);
   const [transmission, setTransmission] = useState(0.88);
-  return <ExampleLayout id="materials" onReset={onReset} status="中间球体响应金属度、粗糙度与清漆；右侧球体响应透射。环境光由本地灯板生成，无需 HDR 下载。" controls={<>
+  return <ExampleLayout id="materials" onReset={onReset} status="调节金属度、粗糙度和清漆时看中间的球。右侧球体用来比较透射效果。" controls={<>
     <NumberControl label="金属度" min={0} max={1} step={0.01} value={metalness} onChange={setMetalness} /><NumberControl label="粗糙度" min={0} max={1} step={0.01} value={roughness} onChange={setRoughness} /><NumberControl label="清漆" min={0} max={1} step={0.01} value={coat} onChange={setCoat} /><NumberControl label="玻璃透射" min={0} max={1} step={0.01} value={transmission} onChange={setTransmission} />
   </>}><SceneCanvas camera={[7, 4, 9]} shadows>
     <Environment resolution={128} frames={1}><Lightformer position={[0, 4, -2]} rotation={[Math.PI / 2, 0, 0]} scale={[8, 3, 1]} intensity={4} /><Lightformer position={[-4, 1, 0]} rotation={[0, Math.PI / 2, 0]} scale={[3, 5, 1]} color="#b0ddff" intensity={3} /><Lightformer position={[4, 2, 2]} rotation={[0, -Math.PI / 2, 0]} scale={[2, 5, 1]} intensity={3} /></Environment>
@@ -64,7 +64,7 @@ function LightingExample({ onReset }: ExamplePageProps): React.JSX.Element {
   const [shadow, setShadow] = useState(true);
   const position: [number, number, number] = [Math.cos(angle * Math.PI / 180) * 4, height, Math.sin(angle * Math.PI / 180) * 4];
   // 用 XZ 平面极坐标移动灯位；点光/聚光有距离衰减，所以演示强度做固定倍率便于肉眼比较。
-  return <ExampleLayout id="lighting" onReset={onReset} status="阴影需要光源投射、物体投射和地面接收三者配合；移动灯位可观察阴影方向与长度。" controls={<>
+  return <ExampleLayout id="lighting" onReset={onReset} status="移动光源，观察地上阴影的方向和长度。" controls={<>
     <SelectControl label="光源类型" value={kind} options={[{ label: "聚光灯", value: "spot" }, { label: "平行光", value: "directional" }, { label: "点光源", value: "point" }]} onChange={setKind} /><NumberControl label="光照强度" min={0} max={8} step={0.1} value={intensity} onChange={setIntensity} /><NumberControl label="灯位方位" min={0} max={360} step={1} unit="°" value={angle} onChange={setAngle} /><NumberControl label="灯位高度" min={2} max={9} step={0.1} value={height} onChange={setHeight} /><ToggleControl label="投射阴影" checked={shadow} onChange={setShadow} />
   </>}><SceneCanvas lighting={false} shadows><ambientLight intensity={0.3} />
     {kind === "directional" ? <directionalLight position={position} intensity={intensity} castShadow={shadow} shadow-mapSize={[1024, 1024]} shadow-normalBias={0.03} /> : kind === "spot" ? <spotLight position={position} intensity={intensity * 30} angle={0.7} penumbra={0.35} castShadow={shadow} shadow-mapSize={[1024, 1024]} shadow-normalBias={0.03} /> : <pointLight position={position} intensity={intensity * 35} castShadow={shadow} shadow-mapSize={[512, 512]} shadow-normalBias={0.03} />}
@@ -104,7 +104,7 @@ function PickObjects({ selected, onSelect }: { selected: string | null; onSelect
 function PickingExample({ onReset }: ExamplePageProps): React.JSX.Element {
   const [selected, setSelected] = useState<string | null>(null);
   const item = PICK_OBJECTS.find((object): boolean => object.id === selected);
-  return <ExampleLayout id="picking" onReset={onReset} status={item ? `${item.name}\n形状：${["盒体", "球体", "棱锥"][item.kind]}\n演示指标：${item.value}\n世界位置：(${item.x}, -0.45, ${item.z})\n指标为合成数据；高亮只改变当前物体。` : "悬停观察反馈，点击物体读取信息；拖动镜头不会触发拾取。也可用下拉框选择。"} controls={<>
+  return <ExampleLayout id="picking" onReset={onReset} status={item ? `${item.name}\n形状：${["盒体", "球体", "棱锥"][item.kind]}\n演示指标：${item.value}\n世界位置：(${item.x}, -0.45, ${item.z})` : "点击物体查看属性，也可以从下拉框选择。"} controls={<>
     <SelectControl label="选择对象" value={selected ?? ""} options={[{ label: "未选择", value: "" }, ...PICK_OBJECTS.map((object) => ({ label: object.name, value: object.id }))]} onChange={(value: string): void => setSelected(value || null)} /><ActionButton onClick={(): void => setSelected(null)}>清空选择</ActionButton>
   </>}><SceneCanvas shadows><PickObjects selected={selected} onSelect={setSelected} /><Floor /></SceneCanvas></ExampleLayout>;
 }

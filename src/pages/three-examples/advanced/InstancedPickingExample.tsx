@@ -59,7 +59,7 @@ function PickableInstances({ count, selected, onSelect }: PickableInstancesProps
 export function InstancedPickingExample({ onReset }: ExamplePageProps): React.JSX.Element {
   const [count, setCount] = useState(2000);
   const [selected, setSelected] = useState<number | null>(null);
-  return <ExampleLayout id="instanced-picking" onReset={onReset} status={selected === null ? `${count} 个实例共享几何与材质；点击任一柱体读取真实 instanceId。` : `已选实例 #${selected} · 只更新该实例颜色；点击其他柱体可切换。`} controls={<>
+  return <ExampleLayout id="instanced-picking" onReset={onReset} status={selected === null ? `共 ${count} 个柱体，点击查看实例编号。` : `已选中柱体 #${selected}。点击其他柱体可切换。`} controls={<>
     <NumberControl label="实例数量" value={count} min={1000} max={5000} step={1000} onChange={(value: number): void => { setCount(value); setSelected(null); }} />
     <NumberControl label="按编号选择实例" value={selected ?? 0} min={0} max={count - 1} step={1} onChange={setSelected} />
     <ActionButton onClick={(): void => setSelected(null)}>清除选择</ActionButton>

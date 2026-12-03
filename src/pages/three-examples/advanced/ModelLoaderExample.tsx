@@ -79,7 +79,7 @@ export function ModelLoaderExample({ onReset }: ExamplePageProps): React.JSX.Ele
     void load();
     return (): void => { active = false; controller.abort(); if (loaded) disposeModel(loaded); };
   }, [revision]);
-  return <ExampleLayout id="model-loader" onReset={onReset} status={error ? "资源加载失败" : model ? "已加载本地原创 glTF 2.0 建筑；按包围盒归一化显示。" : "正在请求并解析本地 GLB…"} controls={<>
+  return <ExampleLayout id="model-loader" onReset={onReset} status={error ? "资源加载失败" : model ? "建筑模型已加载。" : "正在加载建筑模型…"} controls={<>
     {error && <p role="alert">{error}</p>}
     {!model && !error && <p role="status">模型加载中…</p>}
     <NumberControl label="模型比例" value={scale} min={0.5} max={1.6} step={0.1} onChange={setScale} />

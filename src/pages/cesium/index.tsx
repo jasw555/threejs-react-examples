@@ -13,11 +13,6 @@ import styles from "./index.module.scss";
 
 export interface CesiumSceneProps { example: CesiumExample; onReset: () => void }
 
-/**
- * React 与 Cesium 的生命周期边界。
- * React 管理说明、表单和加载状态，Viewer 独占画布、事件和 GPU 对象；场景返回的
- * ExampleSession 只暴露动作、滑块、图表和清理函数，避免 UI 依赖具体场景内部实体。
- */
 function CesiumScene({ example, onReset }: CesiumSceneProps): React.JSX.Element {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<Viewer | null>(null);
@@ -33,15 +28,13 @@ function CesiumScene({ example, onReset }: CesiumSceneProps): React.JSX.Element 
     let viewer: Viewer | undefined;
     let currentSession: ExampleSession | undefined;
     let removeRenderError: (() => void) | undefined;
-    // setupExample 可跨多个 await。离开页面后，旧请求只能清理资源，不能更新新页 UI。
     const report = (text: string): void => { if (active) setMessage(text); };
     const container = containerRef.current;
     const releaseViewer = (): void => {
       removeRenderError?.();
       removeRenderError = undefined;
       viewerRef.current = null;
-      // 场景先解除监听 / 恢复 Viewer 状态，再销毁 Viewer。即使场景清理抛错，
-      // finally 仍释放 WebGL 上下文；清理函数先取出并清空，避免重复调用。
+      // 先清理依赖 Viewer 的场景资源，最后销毁 Viewer。
       const previousSession = currentSession;
       currentSession = undefined;
       try {
@@ -50,8 +43,7 @@ function CesiumScene({ example, onReset }: CesiumSceneProps): React.JSX.Element 
         if (viewer && !viewer.isDestroyed()) viewer.destroy();
       }
     };
-    // 延迟一个微任务再创建 Viewer，让 StrictMode 的首次 effect 清理有机会取消初始化，
-    // 避免开发模式在同一个 DOM 容器中无意义地创建两套 WebGL 上下文。
+    // 延后一个微任务，让 StrictMode 的首次清理有机会取消 Viewer 初始化。
     void Promise.resolve().then(async (): Promise<void> => {
       if (!active) return;
       viewer = createViewer(container, report);
@@ -64,7 +56,7 @@ function CesiumScene({ example, onReset }: CesiumSceneProps): React.JSX.Element 
         }
       });
       const result = await setupExample(example.id, viewer, report);
-      // Viewer 可能已在等待模型 / 动态模块期间销毁，此时只释放迟到会话，不再请求渲染。
+      // 场景可能比页面更晚加载完。此时仍要回收刚创建的资源。
       if (!active || instance.isDestroyed()) { result.dispose?.(); return; }
       currentSession = result;
       setSession(result);
@@ -84,13 +76,12 @@ function CesiumScene({ example, onReset }: CesiumSceneProps): React.JSX.Element 
     };
   }, [example.id]);
 
-  /** 控件异常显示在本页；事件处理器中的异常不会被 React 渲染错误边界自动捕获。 */
   const runControl = (update: () => void): void => {
     const viewer = viewerRef.current;
     if (!viewer || viewer.isDestroyed()) return;
     try {
       update();
-      // Viewer 默认按需渲染，静态场景更改属性后要显式请求一帧。
+      // Viewer 按需渲染，控件改变场景后需显式请求一帧。
       viewer.scene.requestRender();
     } catch (cause: unknown) {
       setError(cause instanceof Error ? cause.message : "操作未完成，请重置示例后重试。");
@@ -135,6 +126,5 @@ export default function CesiumPage(): React.JSX.Element {
   const { exampleId } = useParams<{ exampleId: string }>();
   const [revision, setRevision] = useState(0);
   const example = getCesiumExample(exampleId);
-  // 示例 ID 与重置计数组成 key，确保重置会重建整套 Viewer、会话及表单初值。
   return example ? <CesiumScene key={`${example.id}-${revision}`} example={example} onReset={(): void => setRevision((value: number): number => value + 1)} /> : <NotFound />;
 }

@@ -1,5 +1,4 @@
 {
-  // Vite 配置等 Node 侧文件使用独立的模块解析规则，避免和浏览器代码互相干扰。
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
     "target": "es2023",
@@ -7,7 +6,6 @@
     "types": ["node"],
     "skipLibCheck": true,
 
-    /* Node/Vite 的打包器模式：配置文件仍使用 ESM，并由 Vite 负责最终执行。 */
     "module": "nodenext",
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
@@ -15,7 +13,6 @@
     "noEmit": true,
     "strict": true,
 
-    /* 编译期质量检查：配置文件同样保持无未使用声明和无隐式 fall-through。 */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,

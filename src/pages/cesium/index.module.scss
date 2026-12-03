@@ -44,8 +44,7 @@
 .splitLine span { position: absolute; top: 60%; left: -15px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #365e64; border: 1px solid #a3efde; }
 
 .cityOverview { position: absolute; left: 24px; bottom: 92px; width: min(420px, calc(100% - 48px)); padding: 16px 20px 12px; background: linear-gradient(115deg, #092332eb, #07131dd9); border: 1px solid #38708266; border-top: 2px solid #55d4e5aa; border-radius: 6px; pointer-events: none; }
-.cityCaption { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #c6e6ed; font-size: 12px; letter-spacing: 1px; }
-.cityCaption small { color: #6994a6; font-size: 9px; letter-spacing: 0; }
+.cityCaption { color: #c6e6ed; font-size: 12px; letter-spacing: 1px; }
 .cityOverview dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
 .cityOverview dt { color: #80a5b7; font-size: 10px; }
 .cityOverview dd { margin: 7px 0 0; font-size: 24px; color: #68dfeb; font-variant-numeric: tabular-nums; }
@@ -75,7 +74,7 @@
   .cityOverview dd { font-size: 17px; }
   .cityOverview dd small { display: none; }
   .cityOverview p { display: none; }
-  .cityCaption { font-size: 10px; gap: 4px; }
+  .cityCaption { font-size: 10px; }
   .overlay { display: block; inset: 14px 12px 65px; }
   .heading { max-width: 100%; padding: 0; }
   .heading h1 { font-size: 20px; margin: 6px 0; }

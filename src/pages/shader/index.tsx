@@ -1,13 +1,4 @@
-/**
- * ShaderMaterial / GLSL 示例。
- *
- * 这个页面参考官方 webgl_shader 示例的思路，但使用项目自己的原创 GLSL 结构：
- * 顶点着色器负责把平面覆盖到视口，片元着色器根据 UV、时间和颜色 uniform 计算流动的
- * 能量纹理。它不依赖外部图片，方便直接观察 GPU 着色器和 React 状态之间的连接方式。
- *
- * 页面保持单文件结构；uniform 高频更新通过 ref 和 requestAnimationFrame 完成，颜色主题、
- * 速度和亮度等低频设置才进入 React state。
- */
+/** 参考 Three.js 的 webgl_shader 示例。 */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import {
@@ -20,10 +11,6 @@ import { configureRenderer } from "@/three/renderer";
 import { createCanvasEvents } from "@/three/createCanvasEvents";
 import styles from "./index.module.scss";
 
-/**
- * 顶点着色器：把几何体的 UV 传给片元着色器，并使用 Three.js 内置相机矩阵完成裁剪空间变换。
- * 即使平面顶点位置固定，仍然需要 projectionMatrix 和 modelViewMatrix 才能适配 Canvas 相机。
- */
 const VERTEX_SHADER = `
   varying vec2 vUv;
 
@@ -33,12 +20,7 @@ const VERTEX_SHADER = `
   }
 `;
 
-/**
- * 片元着色器：用简单噪声、极坐标角度和时间构造流动的能量环。
- *
- * 这里没有直接复制官方 Monjori 代码，而是保留“uniform 驱动片元颜色”的教学重点，
- * 使用更短的函数方便逐行阅读。所有颜色计算最终都在 GPU 的每个像素上执行。
- */
+/** 用极角、噪声和时间控制光环的亮度与流动。 */
 const FRAGMENT_SHADER = `
   precision mediump float;
 
@@ -93,17 +75,11 @@ const FRAGMENT_SHADER = `
   }
 `;
 
-/** 一个可切换的 GLSL 颜色主题。 */
 interface IShaderTheme {
-  /** 主题稳定 ID。 */
   id: string;
-  /** 面板按钮显示名称。 */
   label: string;
-  /** 第一组渐变颜色。 */
   primary: string;
-  /** 第二组渐变颜色。 */
   secondary: string;
-  /** UI 强调色。 */
   accent: string;
 }
 
@@ -131,18 +107,13 @@ const SHADER_THEMES: readonly IShaderTheme[] = [
   },
 ];
 
-/** ShaderMaterial 页面。 */
 function ShaderDemo(): React.JSX.Element {
   const viewerRef = useRef<HTMLElement | null>(null);
   const materialRef = useRef<ShaderMaterial | null>(null);
   const rendererRef = useRef<WebGLRenderer | null>(null);
-  // ResizeObserver 首次回调前的兜底尺寸；真实尺寸挂载后会立即覆盖它。
   const [planeScale, setPlaneScale] = useState<[number, number]>([540, 360]);
 
-  /**
-   * uniform 对象必须保持引用稳定。
-   * 如果每次 React 重渲染都创建新对象，Three.js 可能重新初始化材质并丢失当前 uniform 状态。
-   */
+  /** 材质保留这组 uniform 引用，后续只改各项的 value。 */
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
@@ -160,11 +131,7 @@ function ShaderDemo(): React.JSX.Element {
   const activeTheme =
     SHADER_THEMES.find((theme) => theme.id === themeId) ?? SHADER_THEMES[0];
 
-  /**
-   * R3F 的正交相机默认使用 Canvas 的像素尺寸作为视锥范围。
-   * PlaneGeometry 的原始尺寸是 2×2，因此把它缩放到容器宽高的一半，就能覆盖整个 Canvas，
-   * 同时通过 ResizeObserver 适配导航栏、窗口缩放和移动端布局变化。
-   */
+  /** 正交相机按像素设置视锥。把 2×2 平面缩放到容器宽高的一半即可铺满画布。 */
   useEffect(() => {
     const viewer = viewerRef.current;
     if (!viewer) return;
@@ -184,12 +151,6 @@ function ShaderDemo(): React.JSX.Element {
     return () => observer.disconnect();
   }, []);
 
-  /**
-   * 时间 uniform 每帧变化，但不需要 React state。
-   * ShaderMaterial 会在后续渲染时读取 uniforms.uTime.value，直接得到最新时间。
-   * 累加「本帧时长 × 速度」而非「浏览器运行时间 × 速度」，调速时才不会瞬间跳到
-   * 另一动画相位；速度为 0 时停留在当前画面。从后台恢复时最多推进 50 毫秒。
-   */
   useEffect(() => {
     let frameId: number | null = null;
     let previousTime = performance.now();
@@ -213,7 +174,6 @@ function ShaderDemo(): React.JSX.Element {
     };
   }, [speed]);
 
-  /** 主题切换只修改已有 Color 对象，避免替换 uniform 容器。 */
   useEffect(() => {
     const material = materialRef.current;
     if (!material) return;
@@ -222,7 +182,6 @@ function ShaderDemo(): React.JSX.Element {
     material.uniforms.uColorB.value.set(activeTheme.secondary);
   }, [activeTheme]);
 
-  /** 亮度属于 fragment shader 的 uniform，修改 value 即可实时生效。 */
   useEffect(() => {
     const material = materialRef.current;
     if (material) {
@@ -230,7 +189,6 @@ function ShaderDemo(): React.JSX.Element {
     }
   }, [intensity]);
 
-  /** 恢复主题、速度和亮度，不需要重建 ShaderMaterial。 */
   const handleReset = useCallback((): void => {
     setThemeId(SHADER_THEMES[0].id);
     setSpeed(1);
@@ -247,7 +205,6 @@ function ShaderDemo(): React.JSX.Element {
         className={styles.canvas}
         orthographic
         camera={{
-          // 正交相机让平面覆盖稳定的裁剪空间，纹理的每个像素都由片元着色器计算。
           position: [0, 0, 1],
           zoom: 1,
           near: 0.01,
@@ -265,13 +222,8 @@ function ShaderDemo(): React.JSX.Element {
           </div>
         }
       >
-        {/* 背景颜色只作为平面边缘的兜底；平面本身覆盖主要视口。 */}
         <color attach="background" args={["#030712"]} />
 
-        {/*
-         * 2×2 平面覆盖正交相机的默认视锥范围。
-         * shaderMaterial 不需要灯光，因为颜色完全由片元着色器计算。
-         */}
         <mesh frustumCulled={false} scale={[planeScale[0], planeScale[1], 1]}>
           <planeGeometry args={[2, 2]} />
           <shaderMaterial

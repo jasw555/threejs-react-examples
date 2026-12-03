@@ -42,7 +42,7 @@ export function SpritesExample({ onReset }: ExamplePageProps): React.JSX.Element
   const [occlusion, setOcclusion] = useState(true);
   const [blocker, setBlocker] = useState(true);
   const [size, setSize] = useState(1);
-  return <ExampleLayout id="sprites" onReset={onReset} status="Sprite 始终朝向相机；旋转镜头观察后方标注遮挡，缩放比较距离衰减。所有标注均为演示。" controls={<>
+  return <ExampleLayout id="sprites" onReset={onReset} status="标注始终朝向相机。旋转镜头查看遮挡，缩放比较标注大小。" controls={<>
     <ToggleControl label="尺寸随距离衰减" checked={attenuation} onChange={setAttenuation} />
     <ToggleControl label="接受场景遮挡" checked={occlusion} onChange={setOcclusion} />
     <ToggleControl label="显示遮挡物" checked={blocker} onChange={setBlocker} />

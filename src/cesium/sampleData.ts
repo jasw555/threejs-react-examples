@@ -2,7 +2,7 @@ import { Cartesian2, Cartesian3, Color, LabelStyle, NearFarScalar, Viewer, type 
 
 export interface DemoCity { name: string; longitude: number; latitude: number; value: number }
 
-/** 位置用于展示，value 为演示指标，不代表实际人口或经济统计。 */
+/** 经纬度用于城市定位，value 是柱状图的示例数值。 */
 export const DEMO_CITIES: DemoCity[] = [
   { name: "武汉", longitude: 114.305, latitude: 30.593, value: 76 },
   { name: "北京", longitude: 116.407, latitude: 39.904, value: 95 },

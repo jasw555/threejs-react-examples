@@ -1,14 +1,9 @@
 import { Cartesian3, Cartographic, EllipsoidGeodesic, Math as CesiumMath } from "cesium";
 
-/** 预留尾光离开终点的时间，循环时不会在终点突然生成另一条尾巴。 */
+/** 光点到站后留一段空档，让尾迹也离开终点。 */
 export const FLYLINE_CYCLE = 1.55;
 
-/**
- * 先沿椭球测地线生成正弦拱形，再用累计三维弧长重采样，令纹理 s 接近真实路程比例。
- * segments 为正整数，返回 segments + 1 个点；输入使用弧度，输入高度不参与航线。
- * 两端固定为椭球上方 6 km，拱高按地表距离的 30% 限制到 150～460 km。
- * 重合地点返回静止路径。测地线依赖 Cesium，接近对跖点的端点不在本演示适用范围内。
- */
+/** 沿测地线起拱，再按三维弧长重采样，让尾迹匀速移动。端点高 6 km，选线时避开接近对跖的两点。 */
 export function createFlylineRoute(start: Cartographic, end: Cartographic, segments = 256): Cartesian3[] {
   if (!Number.isSafeInteger(segments) || segments < 1) throw new RangeError("飞线分段数必须为正整数。");
   const geodesic = new EllipsoidGeodesic(start, end);
@@ -35,10 +30,7 @@ export function createFlylineRoute(start: Cartographic, end: Cartographic, segme
   });
 }
 
-/**
- * 在相邻采样点间线性插值，与 GPU 的 s 插值一致；有限进度被限制到 [0, 1]。
- * 写入并返回 result 以复用对象，单点路径保持静止；空路径不存在可插值的位置。
- */
+/** 沿重采样路径插值，与尾光的纹理坐标 s 同步。 */
 export function interpolateFlyline(positions: readonly Cartesian3[], progress: number, result: Cartesian3): Cartesian3 {
   if (positions.length === 0 || !Number.isFinite(progress)) throw new RangeError("飞线插值需要至少一个位置和有限进度。");
   if (positions.length === 1) return Cartesian3.clone(positions[0], result);
@@ -47,17 +39,14 @@ export function interpolateFlyline(positions: readonly Cartesian3[], progress: n
   return Cartesian3.lerp(positions[index], positions[index + 1], position - index, result);
 }
 
-/** 只对本帧时间增量应用非负速度，调速不会改变历史相位；时间单位为秒。 */
+/** 速度只作用于本帧的时间增量（秒），调速时光点保持当前位置。 */
 export function advanceFlylineTime(elapsed: number, deltaSeconds: number, speed: number, paused: boolean): number {
   if (![elapsed, deltaSeconds, speed].every(Number.isFinite) || speed < 0) throw new RangeError("飞线时间必须有限，速度不能为负数。");
-  // 浏览器后台恢复时限制单帧时间，避免光点突然跨过整段航线。
+  // 从后台恢复时限制单帧步长。
   return paused ? elapsed : elapsed + CesiumMath.clamp(deltaSeconds, 0, 0.1) * speed;
 }
 
-/**
- * duration 为从起点走到终点的秒数，必须为有限正数；phase 使用与进度相同的单位。
- * 先约化时间与相位，再组合到 [0, FLYLINE_CYCLE)，避免巨大时间除以短周期时溢出。
- */
+/** duration 是单程秒数。时间和相位先取模，长时间播放仍可在同一周期内计算。 */
 export function flylineProgress(elapsed: number, duration: number, phase: number): number {
   if (![elapsed, duration, phase].every(Number.isFinite) || duration <= 0) throw new RangeError("飞线时间与相位必须有限，行程周期必须为正数。");
   const progress = elapsed % (duration * FLYLINE_CYCLE) / duration + phase % FLYLINE_CYCLE;

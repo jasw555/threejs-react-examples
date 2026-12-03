@@ -16,7 +16,7 @@ function ReflectionScene({ enabled, resolution, roughness, animate }: { enabled:
     // 当前 drei 不清理离屏目标；提前捕获，避免卸载时 ref 已被清空。
     const reflectionTarget = reflector.current?.tDiffuse?.renderTarget;
     const blurTarget = reflector.current?.tDiffuseBlur?.renderTarget;
-    // key=resolution 使分辨率变更成为明确的资源所有权边界；旧目标在该 effect 清理中释放。
+    // 分辨率变化会重建镜面，卸载时释放旧的反射纹理。
     return (): void => { reflectionTarget?.dispose(); blurTarget?.dispose(); };
   }, [enabled, resolution]);
   useFrame((_state, delta): void => {

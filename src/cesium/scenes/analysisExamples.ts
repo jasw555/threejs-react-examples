@@ -60,7 +60,7 @@ function setupBuffer(viewer: Viewer, report: Reporter): ExampleSession {
       if (inside) { included += 1; selected.push(index + 1); }
       if (marker.point) marker.point.color = new ConstantProperty(inside ? Color.LIME : Color.SLATEGRAY);
     });
-    report(`半径 ${radius / 1000} km · 范围内 ${included}/${points.length} 个模拟站点${included > 0 ? `（${selected.join("、")}）` : ""}。按 WGS84 测地线距离筛选；圆面为范围示意。点击地球可移动中心。`);
+    report(`半径 ${radius / 1000} km · 范围内 ${included}/${points.length} 个模拟站点${included > 0 ? `（${selected.join("、")}）` : ""}。按椭球距离筛选。点击地球可移动圆心。`);
     viewer.scene.requestRender();
   };
   const handler = new ScreenSpaceEventHandler(viewer.canvas);
@@ -117,7 +117,7 @@ function setupShadows(viewer: Viewer, report: Reporter): ExampleSession {
     viewer.clock.currentTime = JulianDate.addSeconds(midnight, hour * 3600, new JulianDate());
     scene.requestRender();
   };
-  const status = (): void => report(`2026-06-21 · 北京时间 ${Math.floor(hour).toString().padStart(2, "0")}:${Math.floor(hour % 1 * 60).toString().padStart(2, "0")} · 武汉附近合成街区。真实太阳方向驱动投影；${running ? "正在演示日照变化" : "拖动时间观察阴影"}。`);
+  const status = (): void => report(`2026-06-21 · 北京时间 ${Math.floor(hour).toString().padStart(2, "0")}:${Math.floor(hour % 1 * 60).toString().padStart(2, "0")} · 武汉。${running ? "正在播放日照变化" : "拖动时间查看阴影"}。`);
   let lastMinute = -1;
   const removeFrame = scene.preUpdate.addEventListener((): void => {
     if (disposed || viewer.isDestroyed()) return;
@@ -194,7 +194,7 @@ function setupWeather(viewer: Viewer, report: Reporter): ExampleSession {
     elapsed: (): number => elapsed, density: (): number => density, snowMode: (): number => snow ? 1 : 0,
   } });
   scene.postProcessStages.add(stage);
-  const status = (): void => report(`${snow ? "降雪" : "降雨"} · 密度 ${(density * 100).toFixed(0)}% · ${running ? "播放中" : "已暂停"}。屏幕空间雨雪后处理，合成街区仅用于效果演示。`);
+  const status = (): void => report(`${snow ? "降雪" : "降雨"} · 密度 ${(density * 100).toFixed(0)}% · ${running ? "播放中" : "已暂停"}。`);
   const removeFrame = scene.preUpdate.addEventListener((): void => {
     if (disposed || viewer.isDestroyed()) return;
     const now = performance.now();
@@ -237,7 +237,7 @@ async function setupTilesClipping(viewer: Viewer, report: Reporter): Promise<Exa
     const normal = new Cartesian3(Math.sin(radians), 0, Math.cos(radians));
     clipPlane.normal = normal; clipPlane.distance = -offset;
     if (plane.plane) plane.plane.plane = new ConstantProperty(new Plane(normal, -offset));
-    report(`本地原创 3D Tiles · ${collection.enabled ? "裁剪开启" : "裁剪关闭"} · 平面法线偏转 ${angle}° · 沿法线偏移 ${offset} m；青色矩形为裁剪平面，轮廓显示真实切边。`);
+    report(`${collection.enabled ? "裁剪开启" : "裁剪关闭"} · 法线偏转 ${angle}° · 偏移 ${offset} m。青色矩形标出裁剪平面。`);
     viewer.scene.requestRender();
   };
   const reset = (): void => focus(viewer, Matrix4.multiplyByPoint(tileset.root.transform, new Cartesian3(0, 0, 50), new Cartesian3()), 350, -0.55);

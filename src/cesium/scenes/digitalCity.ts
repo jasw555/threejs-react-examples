@@ -27,7 +27,7 @@ function ribbon(points: readonly CityPoint[], width: number): CityPoint[] {
 }
 
 function buildingDetails(building: CityBuilding): string {
-  return `${building.name} · ${building.district}\n高度 ${building.height} m · 入驻率 ${building.occupancy}%\n模拟日用电 ${building.energy.toLocaleString()} kWh${building.alert ? " · 设备告警待巡检" : " · 设备正常"}\n以上属性均为合成演示数据。`;
+  return `${building.name} · ${building.district}\n高度 ${building.height} m · 入驻率 ${building.occupancy}%\n模拟日用电 ${building.energy.toLocaleString()} kWh${building.alert ? " · 设备告警待巡检" : " · 设备正常"}`;
 }
 
 /**
@@ -193,7 +193,7 @@ export function setupDigitalCity(viewer: Viewer, report: (message: string) => vo
   const stopOrbit = (): void => { if (orbiting) { orbiting = false; report("镜头环绕已停止，可自由查看城区。点击建筑查看模拟属性。"); } };
   canvas.addEventListener("pointerdown", stopOrbit);
   canvas.addEventListener("wheel", stopOrbit, { passive: true });
-  report(`${CITY_BUILDINGS.length} 栋合成建筑 · ${vehicles.length} 辆模拟车辆 · ${alerts.length} 处演示告警\n点击建筑查看属性；支持暂停动画与镜头环绕。`);
+  report(`${CITY_BUILDINGS.length} 栋建筑 · ${vehicles.length} 辆车 · ${alerts.length} 处告警\n点击楼宇查看入驻率和用电量。`);
   return { actions: [
     { label: "暂停 / 继续", run: (): void => { if (disposed || viewer.isDestroyed()) return; running = !running; scene.requestRenderMode = running ? false : original.render; scene.requestRender(); report(running ? "城区动态效果已继续。" : "交通、水面、扫描与镜头动画已暂停。"); } },
     { label: "镜头环绕", run: (): void => { orbiting = !orbiting; heading = viewer.camera.heading; report(orbiting ? "正在环绕城区；拖动或缩放会停止环绕。" : "镜头环绕已停止。"); } },

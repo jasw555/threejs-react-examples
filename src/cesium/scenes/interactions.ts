@@ -203,22 +203,21 @@ function attachSketchInput(
   return handler;
 }
 
-/** 距离在 WGS84 椭球上累计；面积使用局部 ENU 平面近似，界面明确限制适用范围。 */
 function setupMeasurement(viewer: Viewer, report: Reporter, isArea: boolean): ExampleSession {
   focus(viewer, 105_000);
   const kind = isArea ? "polygon" : "line";
   const sketch = createSketch(viewer, (): SketchKind => kind);
   const hint = isArea
-    ? "左键依次选择至少 3 个顶点，右键完成。面积为局部 ENU 平面投影近似，建议跨度 ≤100 km，边界请勿自交。"
-    : "左键添加测量点，右键完成。结果为 WGS84 椭球逐段测地线距离，不含地形起伏。";
+    ? "沿轮廓依次点选至少 3 个顶点，右键结束。边线请勿交叉，建议跨度在 100 km 以内。"
+    : "左键沿路线加点，右键结束。距离沿 WGS84 椭球表面累计。";
   const update = (): void => {
     const count = sketch.points.length;
     if (isArea && count >= 3) {
       const result = measureLocalPolygon(sketch.points);
-      const scope = result.span > 100_000 ? "超出建议 100 km 范围，结果仅供演示" : "局部 ENU 投影近似，建议跨度 ≤100 km";
-      report(`${sketch.complete ? "测量完成" : "测量中"}｜${count} 个顶点｜面积 ≈ ${formatArea(result.area)}｜${scope}；边界请勿自交。`);
+      const scope = result.span > 100_000 ? "（跨度超过 100 km，投影误差会增大）" : "";
+      report(`${sketch.complete ? "测量完成" : "测量中"} · ${count} 个顶点 · 投影面积约 ${formatArea(result.area)}${scope}`);
     } else {
-      report(`${sketch.complete ? "测量完成" : "测量中"}｜${count} 个点｜${isArea ? "边界长度" : "地表距离"} ${formatDistance(measureSurfaceDistance(sketch.points))}。${isArea ? "至少 3 点形成面。" : ""}右键完成。`);
+      report(`${sketch.complete ? "测量完成" : "测量中"} · ${count} 个点 · ${isArea ? "边线长" : "椭球距离"} ${formatDistance(measureSurfaceDistance(sketch.points))}${isArea ? "（至少 3 个顶点成面）" : ""}`);
     }
   };
   const finish = (): void => {
@@ -229,7 +228,7 @@ function setupMeasurement(viewer: Viewer, report: Reporter, isArea: boolean): Ex
     update();
   };
   const handler = attachSketchInput(viewer, sketch, (position: Cartesian3): void => {
-    if (sketch.complete) { report("本轮已完成；点击“新一轮测量”重新开始。"); return; }
+    if (sketch.complete) { report("测量已结束。点击“新一轮测量”重新选点。"); return; }
     const previous = sketch.points.at(-1);
     if (previous && Cartesian3.distance(previous, position) < 0.1) return;
     sketch.points.push(position);
@@ -335,7 +334,7 @@ function setupClipping(viewer: Viewer, report: Reporter): ExampleSession {
   });
   globe.clippingPlanes = clipping;
   globe.backFaceCulling = true;
-  const status = (): void => report(`地球裁剪${clipping.enabled ? "已开启" : "已关闭"}｜四个真实裁剪平面，范围 ${halfWidth * 2 / 1000} × ${halfWidth * 2 / 1000} km；底部与侧壁为本地示意几何，深度 4 km。`);
+  const status = (): void => report(`裁剪${clipping.enabled ? "已开启" : "已关闭"} · 范围 ${halfWidth * 2 / 1000} × ${halfWidth * 2 / 1000} km。示意剖坑深 4 km。`);
   const refresh = (): void => {
     removeEntities(viewer, helpers);
     for (let index = 0; index < clipping.length; index += 1) clipping.get(index).distance = -halfWidth;

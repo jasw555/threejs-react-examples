@@ -1,5 +1,3 @@
-// 城市全景页面样式：Canvas 负责三维画面，DOM 覆盖层负责设置、热点说明和操作工具栏。
-// 这里仅描述布局和视觉反馈，不参与纹理加载或相机状态管理。
 .container {
   position: relative;
   width: 100%;
@@ -14,14 +12,12 @@
     Inter, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system,
     sans-serif;
 
-  // 全屏时由浏览器接管尺寸，避免保留布局容器的边距或最小尺寸。
   &:fullscreen {
     width: 100vw;
     height: 100vh;
   }
 }
 
-// 独立图层让 Canvas 与暗角/DOM 面板共享同一定位上下文，同时隐藏球体边界溢出。
 .canvasLayer {
   position: absolute;
   inset: 0;
@@ -31,14 +27,13 @@
     #07111f;
 }
 
-// 强制填满图层；!important 用来覆盖 R3F Canvas 可能注入的内联尺寸。
+// 覆盖 R3F 在画布容器上设置的尺寸。
 .canvas {
   display: block;
   width: 100% !important;
   height: 100% !important;
 }
 
-// 暗角让顶部标题和底部操作栏在明亮天空、建筑等复杂背景上仍保持可读。
 .vignette {
   position: absolute;
   inset: 0;
@@ -48,7 +43,6 @@
     radial-gradient(ellipse at center, transparent 38%, rgba(2, 8, 16, 0.42) 100%);
 }
 
-// 标题和资源状态固定在画面上方，不随全景球旋转。
 .header {
   position: absolute;
   z-index: 2;
@@ -62,7 +56,6 @@
   pointer-events: none;
 }
 
-// 标题区域限制最大宽度，避免长说明把右侧设置按钮挤出视口。
 .headingBlock {
   max-width: 520px;
   pointer-events: none;
@@ -78,7 +71,6 @@
   }
 }
 
-// 操作区域靠右排列状态和设置入口，父级 header 本身不拦截 Canvas 手势。
 .headerActions {
   display: flex;
   flex-direction: column;
@@ -87,7 +79,6 @@
   pointer-events: auto;
 }
 
-// 小写字母标签作为页面层级提示，不参与场景状态。
 .eyebrow {
   margin: 0;
   color: #8cd6ff;
@@ -105,7 +96,6 @@
   line-height: 1.7;
 }
 
-// 状态胶囊通过 data-state 切换颜色，和纹理加载状态保持一一对应。
 .status {
   --status-color: #ffd166;
 
@@ -156,7 +146,6 @@
   }
 }
 
-// 用轻量 CSS 动画提示加载/就绪状态，避免额外创建 Three.js 指示物。
 .statusDot {
   flex: 0 0 auto;
   width: 8px;
@@ -169,7 +158,6 @@
   animation: statusPulse 2.4s ease-in-out infinite;
 }
 
-// 设置按钮主动接收指针事件；其他 header 区域仍保持 pointer-events:none。
 .settingsToggle {
   display: inline-flex;
   align-items: center;
@@ -216,15 +204,13 @@
   }
 }
 
-// 设置面板位于右上角，使用半透明玻璃质感，既能看到背景又保证文字对比度。
-// 面板位于右上方并限制高度，极小屏幕下由内部滚动保证选项仍可访问。
 .settingsPanel {
   position: absolute;
   z-index: 4;
   top: 136px;
   right: 28px;
   width: min(360px, calc(100% - 56px));
-  // 极矮窗口下仍保留一个可滚动的最小高度，避免 calc 得到负值后面板完全不可用。
+  // 横屏且高度不足时仍给选项列表留出滚动空间。
   max-height: max(180px, calc(100% - 180px));
   overflow: auto;
   padding: 18px;
@@ -241,7 +227,6 @@
   scrollbar-width: thin;
 }
 
-// 面板标题和场景数量横向分布，帮助用户快速确认当前设置区域。
 .settingsPanelHeader {
   display: flex;
   align-items: flex-start;
@@ -269,7 +254,6 @@
   white-space: nowrap;
 }
 
-// 当前场景说明使用较低对比度，避免抢过选项按钮的主要视觉层级。
 .settingsDescription {
   margin: 12px 0 14px;
   color: rgba(231, 242, 255, 0.62);
@@ -277,14 +261,12 @@
   line-height: 1.6;
 }
 
-// 选项列表是普通 DOM 按钮集合，键盘焦点和屏幕阅读器不依赖 WebGL。
 .panoramaOptions {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-// 选项按钮采用“缩略图 + 文字 + 当前状态”的三列布局，移动端也能保持紧凑。
 .panoramaOption {
   --option-accent: #8cd6ff;
 
@@ -322,7 +304,6 @@
   }
 }
 
-// 当前项沿用数据中的强调色，和 Canvas 热点颜色形成对应关系。
 .panoramaOptionActive {
   border-color: color-mix(in srgb, var(--option-accent) 68%, white 12%);
   background: color-mix(in srgb, var(--option-accent) 12%, transparent);
@@ -331,7 +312,6 @@
     0 8px 22px rgba(0, 0, 0, 0.14);
 }
 
-// 缩略图只用于设置面板预览，lazy/async 让它不会阻塞主全景纹理。
 .panoramaOptionThumbnail {
   display: block;
   width: 72px;
@@ -341,7 +321,6 @@
   background: #12263c;
 }
 
-// 内容列允许收缩，防止长标题把“切换/当前”状态列推出按钮。
 .panoramaOptionContent {
   display: flex;
   min-width: 0;
@@ -368,7 +347,6 @@
   }
 }
 
-// 状态列固定在按钮右侧，用户无需依赖颜色判断当前选项。
 .panoramaOptionState {
   color: var(--option-accent);
   font-size: 10px;
@@ -389,7 +367,6 @@
   line-height: 1;
 }
 
-// 热点详情固定在左下方；它只显示状态，不接管画布拖拽。
 .infoPanel {
   position: absolute;
   z-index: 2;
@@ -449,7 +426,6 @@
   }
 }
 
-// 底部工具栏集中放置重置、自动旋转和全屏三个低频操作。
 .toolbar {
   position: absolute;
   z-index: 3;
@@ -467,7 +443,6 @@
   backdrop-filter: blur(18px);
 }
 
-// 所有控制按钮共享尺寸和焦点样式，active 状态只由额外 class 表示。
 .controlButton {
   display: inline-flex;
   align-items: center;
@@ -522,7 +497,6 @@
   }
 }
 
-// Html 中的真实 button 负责可访问交互，三维 ring/circle 只负责视觉标记。
 .hotspotButton {
   --hotspot-accent: #8cd6ff;
 
@@ -572,7 +546,6 @@
   animation: hotspotPulse 2.2s ease-in-out infinite;
 }
 
-// WebGL 初始化失败时由 R3F 显示此内容，尺寸必须和 Canvas 完全一致。
 .canvasFallback {
   display: grid;
   width: 100%;
@@ -621,7 +594,6 @@
   }
 }
 
-// 小屏幕把顶部操作改为绝对定位，并将底部工具栏拉伸到两侧边距之间。
 @media (max-width: 720px) {
   .header {
     top: 18px;
@@ -673,7 +645,6 @@
     right: 16px;
     left: 16px;
     width: auto;
-    // 手机横屏高度较小时，保留最小滚动区域，避免设置面板被压成 0 高度。
     max-height: max(140px, calc(100% - 236px));
     padding: 15px;
   }

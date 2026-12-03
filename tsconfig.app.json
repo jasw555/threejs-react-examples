@@ -1,5 +1,4 @@
 {
-  // 应用代码的 TypeScript 配置；根 tsconfig 通过 references 引用本文件。
   "compilerOptions": {
     "paths": {
       "@/*": ["./src/*"]
@@ -12,7 +11,6 @@
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
 
-    /* 打包器模式：让 TypeScript 按 Vite/ESM 的方式解析模块，不生成独立 JS 文件。 */
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
@@ -21,7 +19,6 @@
     "strict": true,
     "jsx": "react-jsx",
 
-    /* 编译期质量检查：尽早发现未使用变量、隐式掉分支和不安全的语法结构。 */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,

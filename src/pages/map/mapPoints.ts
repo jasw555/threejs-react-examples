@@ -11,9 +11,8 @@ export interface MapPoint {
   description: string;
 }
 
-const DEMO_DESCRIPTION = "合成演示点：设备数量与运行状态均为模拟数据，仅用于地图撒点和信息查看，不代表真实业务情况。";
+const DEMO_DESCRIPTION = "设备数量和状态为模拟值。";
 
-/** 城市坐标用于地理定位，所有设备数量与状态均为合成演示数据。 */
 export const MAP_POINTS: readonly MapPoint[] = [
   { id: "beijing", name: "北京示例点", city: "北京", provinceCode: "110000", longitude: 116.4074, latitude: 39.9042, status: "normal", deviceCount: 152, description: DEMO_DESCRIPTION },
   { id: "shanghai", name: "上海示例点", city: "上海", provinceCode: "310000", longitude: 121.4737, latitude: 31.2304, status: "normal", deviceCount: 226, description: DEMO_DESCRIPTION },

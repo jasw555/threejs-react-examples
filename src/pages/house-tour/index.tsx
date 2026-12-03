@@ -32,7 +32,6 @@ function Destination({ point, moving }: DestinationProps): React.JSX.Element {
   </group>;
 }
 
-/** 完全由本地几何生成的户型，不依赖全景图切换；相机位置在同一个三维空间内连续改变。 */
 export function HouseTourExample({ onReset }: ExamplePageProps): React.JSX.Element {
   const [mode, setMode] = useState<HouseMode>("overview");
   // 与相机共用一个手势记录器：原生指针事件记录全过程，R3F 地板 click 决定是否导航。
@@ -110,19 +109,18 @@ export function HouseTourExample({ onReset }: ExamplePageProps): React.JSX.Eleme
         </Html>)}
       </SceneCanvas>
     </div>
-    <header className={styles.heading}><p>THREE.JS / INTERACTIVE HOME</p><h1>全局看房</h1><span>栖居 · 两居室演示公寓</span><div><b>80 m²</b><i />6 个空间<i />点击地面移动</div></header>
+    <header className={styles.heading}><p>THREE.JS / INTERACTIVE HOME</p><h1>全局看房</h1><span>栖居 · 两居室</span><div><b>约 80 m²</b><i />6 个空间<i />点击地面移动</div></header>
     <div className={styles.viewSwitch} role="group" aria-label="看房视角">
       <button type="button" aria-pressed={mode === "overview"} onClick={overview}>◈ 户型总览</button>
       <button type="button" aria-pressed={mode === "walk"} onClick={(): void => { if (mode !== "walk") navigate(currentPose.current.point); }}>◉ 室内漫游</button>
       {moving && <button className={styles.stop} type="button" onClick={stop}>停止移动 <kbd>Esc</kbd></button>}
     </div>
     <aside className={styles.panel} aria-label="看房导航">
-      <div className={styles.panelTitle}><div><small>EXPLORE YOUR HOME</small><h2>空间导航</h2></div><button type="button" onClick={onReset}>重置</button></div>
+      <div className={styles.panelTitle}><h2>空间导航</h2><button type="button" onClick={onReset}>重置</button></div>
       <HousePlan pose={pose} path={path} activeRoom={activeRoom?.id} onSelect={navigate} />
       <div className={styles.rooms}>{HOUSE_ROOMS.map((room) => <button type="button" key={room.id} aria-pressed={mode === "walk" && activeRoom?.id === room.id} onClick={(): void => navigate(room.position, room.id)}><span>{room.name}</span><small>{room.area} m²</small></button>)}</div>
       <label className={styles.speed}><span>步行速度<output>{speed.toFixed(1)} m/s</output></span><input aria-label="步行速度" type="range" min="0.6" max="2.2" step="0.1" value={speed} onChange={(event): void => setSpeed(event.currentTarget.valueAsNumber)} /></label>
       <p className={styles.status} role="status">{message}</p>
-      <p className={styles.dataNote}>程序生成的演示户型，面积为示意值。</p>
     </aside>
     <div className={styles.location}><i /><div><small>{mode === "overview" ? "当前视角" : moving ? "正在步行" : "当前所在"}</small><strong>{mode === "overview" ? "全局户型" : activeRoom?.name ?? "室内"}</strong></div>{mode === "walk" && <span>X {pose.point[0].toFixed(1)} · Z {pose.point[1].toFixed(1)}</span>}</div>
     <footer className={styles.hint}>{mode === "overview" ? "拖动旋转 · 滚轮缩放 · 点击地面或房间进入" : "拖动观察 · 点击空地前往 · Esc 停止移动"}</footer>

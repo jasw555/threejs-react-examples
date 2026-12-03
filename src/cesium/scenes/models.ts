@@ -49,7 +49,7 @@ async function setupModel(viewer: Viewer, report: (message: string) => void): Pr
     runAnimations: false,
   });
   const entity = viewer.entities.add({
-    name: '原创建筑模型 · glTF 2.0',
+    name: '建筑模型 · glTF 2.0',
     position,
     // HPR 在该地理位置的局部 ENU 坐标架中定义；输入为弧度，避免将地固坐标旋转误作模型朝向。
     orientation: Transforms.headingPitchRollQuaternion(position, new HeadingPitchRoll()),
@@ -62,7 +62,7 @@ async function setupModel(viewer: Viewer, report: (message: string) => void): Pr
     void viewer.zoomTo(entity, new HeadingPitchRange(CesiumMath.toRadians(30), CesiumMath.toRadians(-25), 360))
       .then((focused: boolean): void => {
         if (focused && !disposed && !viewer.isDestroyed()) {
-          report('本地原创 glTF 建筑已载入：拖动滑块调整朝向与比例。');
+          report('建筑已载入。拖动滑块调整朝向和大小。');
           viewer.scene.requestRender();
         }
       })
@@ -71,7 +71,7 @@ async function setupModel(viewer: Viewer, report: (message: string) => void): Pr
       });
   };
   focus();
-  report('模型内容加载中，完成后将自动定位本地原创 glTF 建筑…');
+  report('正在加载建筑，载入后镜头会移到模型处…');
   return {
     actions: [{ label: '定位模型', run: focus }],
     sliders: [

@@ -31,7 +31,7 @@ export function MorphExample({ onReset }: ExamplePageProps): React.JSX.Element {
   const [wave, setWave] = useState(0);
   const [automatic, setAutomatic] = useState(false);
   const [wireframe, setWireframe] = useState(false);
-  return <ExampleLayout id="morph" onReset={onReset} status={automatic ? "自动混合两个 morph target；关闭自动模式后使用滑块权重。" : "真实 morphAttributes.position / normal；权重直接驱动 GPU 顶点变形。"} controls={<>
+  return <ExampleLayout id="morph" onReset={onReset} status={automatic ? "形状正在自动过渡。关闭自动混合可手动调整。" : "拖动滑块，分别调整立方体和波纹形态的权重。"} controls={<>
     <NumberControl label="立方体目标权重" value={cube} min={0} max={1} step={0.01} onChange={setCube} />
     <NumberControl label="波纹目标权重" value={wave} min={0} max={1} step={0.01} onChange={setWave} />
     <ToggleControl label="自动混合变形" checked={automatic} onChange={setAutomatic} />
