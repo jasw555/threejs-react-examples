@@ -1,5 +1,7 @@
 # WebGL 示例
 
+[在线演示](https://jasw555.github.io/threejs-react-examples/)
+
 基于 React、TypeScript 和 Vite 的三维示例项目，包含 **31 个 Three.js 示例和 50 个 Cesium 示例**。左侧导航支持引擎切换、按分类浏览和搜索；当前引擎及示例由 URL 决定，刷新、分享链接和浏览器后退均使用同一路由状态。
 
 Cesium 目录参考 [KQ WebGL 示例站](https://support.kqgeo.com:18700/#/webgl/examples) 的分类与交互主题。参考站有 399 项目录，当前项目实现其中相关主题的 50 个原生 CesiumJS 示例；范围不包含 KQ 专有 API、私有服务或参考站全部示例。数字孪生的夜景视觉参考[数字城市 2.0（9_0_1digitalCity2）](https://support.kqgeo.com:18700/examples/webgl/9_0_1digitalCity2.html)，使用本项目独立生成的城区与效果。
@@ -224,6 +226,8 @@ tests/              示例目录、数据、交互与资源生命周期测试
 - Three.js 局部剖切展示材质裁剪，截面不自动封口；数字孪生、撒点和专题指标也不代表真实监测结果。
 
 ## 静态部署与资源
+
+每次向 `main` 推送后，GitHub Actions 会按锁文件安装依赖，执行静态检查、单元测试和生产构建。全部通过后，自动将 `dist/` 发布到 GitHub Pages。[查看部署记录](https://github.com/jasw555/threejs-react-examples/actions/workflows/pages.yml)
 
 项目使用 Hash 路由和 Vite 的 `base: "./"`。构建后将 `dist` 中的完整内容部署到静态服务器根目录或子目录，例如 `https://example.com/webgl/#/cesium/globe`。Hash 后的路径由浏览器处理，服务器无需为每个示例配置 history fallback；子目录地址应以 `/` 结尾。
 
