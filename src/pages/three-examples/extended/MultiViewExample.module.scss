@@ -1,0 +1,37 @@
+// 留出标题与右侧控件的真实空间，多视口不把关键画面藏在透明面板后方。
+.canvasWrapper {
+  position: absolute;
+  inset: 176px 308px 62px 16px;
+  container: multi-view / inline-size;
+  border: 1px solid #2e4e61;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.viewLabel {
+  position: absolute;
+  padding: 4px 8px;
+  color: #9dded6;
+  background: #0c1b2bd9;
+  border-radius: 4px;
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.perspective { top: 10px; left: 10px; }
+.top { top: 10px; left: calc(60% + 12px); }
+.side { top: calc(50% + 10px); left: calc(60% + 12px); }
+
+// 使用画布容器宽度，与 MultipleViews 中 size.width < 600 的 WebGL 分区规则一致。
+@container multi-view (width < 600px) {
+  .top { top: calc(50% + 10px); left: 10px; }
+  .side { top: calc(50% + 10px); left: calc(50% + 10px); }
+}
+
+@media (max-width: 1100px) {
+  .canvasWrapper { top: 176px; right: 258px; }
+}
+
+@media (max-width: 760px) {
+  .canvasWrapper { inset: 128px 12px 282px; }
+}

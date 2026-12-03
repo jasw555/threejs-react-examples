@@ -1,0 +1,724 @@
+// 城市全景页面样式：Canvas 负责三维画面，DOM 覆盖层负责设置、热点说明和操作工具栏。
+// 这里仅描述布局和视觉反馈，不参与纹理加载或相机状态管理。
+.container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  color: #f5f8ff;
+  background: #07111f;
+  font-family:
+    Inter, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system,
+    sans-serif;
+
+  // 全屏时由浏览器接管尺寸，避免保留布局容器的边距或最小尺寸。
+  &:fullscreen {
+    width: 100vw;
+    height: 100vh;
+  }
+}
+
+// 独立图层让 Canvas 与暗角/DOM 面板共享同一定位上下文，同时隐藏球体边界溢出。
+.canvasLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(25, 71, 118, 0.42), transparent 58%),
+    #07111f;
+}
+
+// 强制填满图层；!important 用来覆盖 R3F Canvas 可能注入的内联尺寸。
+.canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+// 暗角让顶部标题和底部操作栏在明亮天空、建筑等复杂背景上仍保持可读。
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(3, 10, 20, 0.66) 0%, transparent 28%, transparent 68%, rgba(3, 10, 20, 0.78) 100%),
+    radial-gradient(ellipse at center, transparent 38%, rgba(2, 8, 16, 0.42) 100%);
+}
+
+// 标题和资源状态固定在画面上方，不随全景球旋转。
+.header {
+  position: absolute;
+  z-index: 2;
+  top: 28px;
+  right: 28px;
+  left: 28px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  pointer-events: none;
+}
+
+// 标题区域限制最大宽度，避免长说明把右侧设置按钮挤出视口。
+.headingBlock {
+  max-width: 520px;
+  pointer-events: none;
+
+  h1 {
+    margin: 7px 0 8px;
+    color: #ffffff;
+    font-size: clamp(28px, 3.2vw, 46px);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1.08;
+    text-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+  }
+}
+
+// 操作区域靠右排列状态和设置入口，父级 header 本身不拦截 Canvas 手势。
+.headerActions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+// 小写字母标签作为页面层级提示，不参与场景状态。
+.eyebrow {
+  margin: 0;
+  color: #8cd6ff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  line-height: 1.4;
+}
+
+.subtitle {
+  max-width: 430px;
+  margin: 0;
+  color: rgba(237, 246, 255, 0.74);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+// 状态胶囊通过 data-state 切换颜色，和纹理加载状态保持一一对应。
+.status {
+  --status-color: #ffd166;
+
+  display: flex;
+  align-items: center;
+  min-width: 168px;
+  padding: 11px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  background: rgba(7, 17, 31, 0.58);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(16px);
+  pointer-events: auto;
+
+  &[data-state="ready"] {
+    --status-color: #63e6be;
+  }
+
+  &[data-state="fallback"] {
+    --status-color: #ff8787;
+  }
+
+  &[data-state="error"] {
+    --status-color: #ff8787;
+  }
+
+  &[data-state="switching"] {
+    --status-color: #74c0fc;
+  }
+
+  > span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  strong {
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+
+  small {
+    color: rgba(230, 241, 255, 0.58);
+    font-size: 10px;
+    line-height: 1.4;
+  }
+}
+
+// 用轻量 CSS 动画提示加载/就绪状态，避免额外创建 Three.js 指示物。
+.statusDot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--status-color);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--status-color) 16%, transparent),
+    0 0 16px var(--status-color);
+  animation: statusPulse 2.4s ease-in-out infinite;
+}
+
+// 设置按钮主动接收指针事件；其他 header 区域仍保持 pointer-events:none。
+.settingsToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid rgba(140, 214, 255, 0.28);
+  border-radius: 11px;
+  color: #dff5ff;
+  background: rgba(7, 17, 31, 0.62);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+  backdrop-filter: blur(16px);
+
+  > span:first-child {
+    color: #9adfff;
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  &:hover {
+    border-color: rgba(140, 214, 255, 0.62);
+    color: #ffffff;
+    background: rgba(19, 48, 74, 0.82);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #8cd6ff;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.46;
+  }
+}
+
+// 设置面板位于右上角，使用半透明玻璃质感，既能看到背景又保证文字对比度。
+// 面板位于右上方并限制高度，极小屏幕下由内部滚动保证选项仍可访问。
+.settingsPanel {
+  position: absolute;
+  z-index: 4;
+  top: 136px;
+  right: 28px;
+  width: min(360px, calc(100% - 56px));
+  // 极矮窗口下仍保留一个可滚动的最小高度，避免 calc 得到负值后面板完全不可用。
+  max-height: max(180px, calc(100% - 180px));
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid rgba(140, 214, 255, 0.24);
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, rgba(11, 34, 57, 0.94), rgba(5, 15, 28, 0.9)),
+    rgba(5, 15, 28, 0.9);
+  box-shadow:
+    0 22px 60px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(22px);
+  animation: settingsPanelEnter 180ms ease-out both;
+  scrollbar-width: thin;
+}
+
+// 面板标题和场景数量横向分布，帮助用户快速确认当前设置区域。
+.settingsPanelHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+
+  h2 {
+    margin: 5px 0 0;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.3;
+  }
+}
+
+.settingsCount {
+  padding: 5px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 7px;
+  color: rgba(231, 242, 255, 0.55);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+// 当前场景说明使用较低对比度，避免抢过选项按钮的主要视觉层级。
+.settingsDescription {
+  margin: 12px 0 14px;
+  color: rgba(231, 242, 255, 0.62);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+// 选项列表是普通 DOM 按钮集合，键盘焦点和屏幕阅读器不依赖 WebGL。
+.panoramaOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+// 选项按钮采用“缩略图 + 文字 + 当前状态”的三列布局，移动端也能保持紧凑。
+.panoramaOption {
+  --option-accent: #8cd6ff;
+
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 13px;
+  color: rgba(247, 251, 255, 0.82);
+  background: rgba(255, 255, 255, 0.045);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+
+  &:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--option-accent) 72%, white 8%);
+    background: rgba(255, 255, 255, 0.09);
+    transform: translateX(-2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--option-accent);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+// 当前项沿用数据中的强调色，和 Canvas 热点颜色形成对应关系。
+.panoramaOptionActive {
+  border-color: color-mix(in srgb, var(--option-accent) 68%, white 12%);
+  background: color-mix(in srgb, var(--option-accent) 12%, transparent);
+  box-shadow:
+    inset 3px 0 0 var(--option-accent),
+    0 8px 22px rgba(0, 0, 0, 0.14);
+}
+
+// 缩略图只用于设置面板预览，lazy/async 让它不会阻塞主全景纹理。
+.panoramaOptionThumbnail {
+  display: block;
+  width: 72px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #12263c;
+}
+
+// 内容列允许收缩，防止长标题把“切换/当前”状态列推出按钮。
+.panoramaOptionContent {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+
+  strong {
+    overflow: hidden;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  small {
+    overflow: hidden;
+    color: rgba(231, 242, 255, 0.55);
+    font-size: 10px;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// 状态列固定在按钮右侧，用户无需依赖颜色判断当前选项。
+.panoramaOptionState {
+  color: var(--option-accent);
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.settingsNote {
+  margin: 14px 2px 0;
+  color: rgba(231, 242, 255, 0.46);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.gestureIcon {
+  color: #8cd6ff;
+  font-size: 15px;
+  line-height: 1;
+}
+
+// 热点详情固定在左下方；它只显示状态，不接管画布拖拽。
+.infoPanel {
+  position: absolute;
+  z-index: 2;
+  bottom: 102px;
+  left: 28px;
+  width: min(330px, calc(100% - 56px));
+  padding: 18px 20px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(8, 24, 43, 0.78), rgba(7, 17, 31, 0.58));
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(18px);
+  pointer-events: none;
+
+  h2 {
+    margin: 5px 0 6px;
+    color: #ffffff;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+  }
+
+  > p:not(.panelKicker) {
+    max-width: 270px;
+    margin: 0;
+    color: rgba(231, 242, 255, 0.72);
+    font-size: 12px;
+    line-height: 1.65;
+  }
+}
+
+.panelKicker {
+  margin: 0;
+  color: #8cd6ff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+}
+
+.headingReadout {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(231, 242, 255, 0.52);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+
+  b {
+    color: #d9f2ff;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+}
+
+// 底部工具栏集中放置重置、自动旋转和全屏三个低频操作。
+.toolbar {
+  position: absolute;
+  z-index: 3;
+  bottom: 24px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  background: rgba(7, 17, 31, 0.68);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  transform: translateX(-50%);
+  backdrop-filter: blur(18px);
+}
+
+// 所有控制按钮共享尺寸和焦点样式，active 状态只由额外 class 表示。
+.controlButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: rgba(237, 246, 255, 0.76);
+  background: transparent;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+
+  > span:first-child {
+    color: #9adfff;
+    font-size: 17px;
+    line-height: 1;
+  }
+
+  &:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #8cd6ff;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
+
+.controlButtonActive {
+  border-color: rgba(99, 230, 190, 0.34);
+  color: #caffed;
+  background: rgba(99, 230, 190, 0.12);
+
+  > span:first-child {
+    color: #63e6be;
+  }
+}
+
+// Html 中的真实 button 负责可访问交互，三维 ring/circle 只负责视觉标记。
+.hotspotButton {
+  --hotspot-accent: #8cd6ff;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  color: rgba(247, 251, 255, 0.9);
+  background: rgba(5, 15, 28, 0.78);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    transform 160ms ease;
+  backdrop-filter: blur(10px);
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--hotspot-accent);
+    background: rgba(12, 30, 49, 0.92);
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--hotspot-accent);
+    outline-offset: 2px;
+  }
+}
+
+.hotspotButtonActive {
+  border-color: var(--hotspot-accent);
+  background: rgba(16, 42, 61, 0.94);
+}
+
+.hotspotDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--hotspot-accent);
+  box-shadow: 0 0 10px var(--hotspot-accent);
+  animation: hotspotPulse 2.2s ease-in-out infinite;
+}
+
+// WebGL 初始化失败时由 R3F 显示此内容，尺寸必须和 Canvas 完全一致。
+.canvasFallback {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 24px;
+  place-items: center;
+  color: rgba(240, 247, 255, 0.78);
+  background: #07111f;
+  font-size: 14px;
+  text-align: center;
+}
+
+@keyframes statusPulse {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes hotspotPulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.92);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes settingsPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-7px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+// 小屏幕把顶部操作改为绝对定位，并将底部工具栏拉伸到两侧边距之间。
+@media (max-width: 720px) {
+  .header {
+    top: 18px;
+    right: 16px;
+    left: 16px;
+    display: block;
+  }
+
+  .headingBlock {
+    max-width: calc(100% - 148px);
+
+    h1 {
+      margin-top: 6px;
+      font-size: clamp(24px, 8vw, 34px);
+    }
+  }
+
+  .subtitle {
+    display: none;
+  }
+
+  .headerActions {
+    position: absolute;
+    top: 0;
+    right: 0;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .status {
+    min-width: 0;
+    padding: 9px 10px;
+
+    small {
+      max-width: 118px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .settingsToggle {
+    min-height: 33px;
+    padding: 0 10px;
+  }
+
+  .settingsPanel {
+    top: 142px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+    // 手机横屏高度较小时，保留最小滚动区域，避免设置面板被压成 0 高度。
+    max-height: max(140px, calc(100% - 236px));
+    padding: 15px;
+  }
+
+  .infoPanel {
+    right: 16px;
+    bottom: 82px;
+    left: 16px;
+    width: auto;
+    padding: 14px 16px 13px;
+  }
+
+  .toolbar {
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    justify-content: space-between;
+    gap: 4px;
+    transform: none;
+  }
+
+  .controlButton {
+    flex: 1 1 0;
+    gap: 4px;
+    min-width: 0;
+    padding: 0 6px;
+    font-size: 10px;
+
+    > span:first-child {
+      font-size: 15px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statusDot,
+  .hotspotDot {
+    animation: none;
+  }
+
+  .settingsPanel,
+  .settingsToggle,
+  .panoramaOption,
+  .controlButton,
+  .hotspotButton {
+    transition-duration: 0.01ms;
+  }
+}

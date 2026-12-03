@@ -1,0 +1,89 @@
+.container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #050b14;
+  font-family: Inter, "Microsoft YaHei", sans-serif;
+}
+
+.viewer { position: absolute; inset: 0; }
+.viewer :global(.cesium-viewer-bottom) { bottom: 8px; left: 12px; max-width: calc(100% - 24px); }
+.viewer :global(.cesium-credit-textContainer) { font-size: 10px; }
+.overlay { position: absolute; inset: 24px 24px auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; pointer-events: none; z-index: 2; }
+.heading { max-width: 370px; padding: 4px 0 28px; text-shadow: 0 2px 8px #000; }
+.eyebrow { color: #78e3d5; font-size: 10px; letter-spacing: 2px; font-weight: 600; }
+.heading h1 { margin: 10px 0; font-size: clamp(23px, 2.4vw, 32px); letter-spacing: 1px; font-weight: 600; }
+.description { color: #b9c6d4; font-size: 12px; line-height: 1.9; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.tags span { border: 1px solid #ffffff22; background: #101c2bbe; padding: 4px 8px; border-radius: 4px; font-size: 10px; color: #b8c7d6; }
+.panel { width: 266px; flex-shrink: 0; pointer-events: auto; padding: 18px; border: 1px solid #314354b0; border-radius: 10px; background: #101b2bec; box-shadow: 0 8px 30px #0003; max-height: calc(100dvh - 150px); overflow-y: auto; backdrop-filter: blur(12px); }
+.panelTitle { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.panelTitle h2 { font-size: 13px; font-weight: 500; color: #e8f0f6; }
+.panel button, .error button { background: #223345; border: 1px solid #3a5061; color: #c8d9e6; border-radius: 5px; padding: 7px 10px; font-size: 11px; cursor: pointer; transition: background 150ms; }
+.panel button:hover, .error button:hover { background: #2b4659; border-color: #6bdacb; }
+.panel button:focus-visible, .panel input:focus-visible, .reference:focus-visible { outline: 2px solid #7bf0d7; outline-offset: 3px; }
+.panel button:disabled { opacity: 0.45; cursor: default; }
+.panelTitle button { border-color: transparent; background: transparent; color: #7ac9bf; padding: 0; }
+.actions { display: flex; gap: 7px; flex-wrap: wrap; }
+.field { display: block; margin-top: 20px; }
+.field > span { display: flex; justify-content: space-between; color: #b7c7d6; font-size: 12px; }
+.field output { color: #79dfd0; font-variant-numeric: tabular-nums; }
+.field input { width: 100%; margin-top: 12px; accent-color: #69d8c8; cursor: pointer; }
+.instructions { padding-top: 16px; margin-top: 18px; border-top: 1px solid #ffffff13; color: #9bafc1; font-size: 11px; line-height: 1.8; white-space: pre-line; }
+.reference { display: inline-block; margin-top: 12px; color: #6f9baf; font-size: 10px; text-decoration: none; }
+.reference:hover { color: #a8dfdb; }
+.footer { position: absolute; bottom: 35px; left: 20px; display: flex; align-items: center; gap: 8px; font-size: 10px; color: #8fa8ba; background: #101c2bd4; padding: 7px 10px; border-radius: 4px; pointer-events: none; }
+.dot { width: 5px; height: 5px; border-radius: 50%; background: #7be2b6; }
+.loading, .error { position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%); padding: 20px 24px; background: #122335f5; border: 1px solid #496073; border-radius: 10px; font-size: 13px; z-index: 4; }
+.error { width: min(440px, 85%); }
+.error h2 { font-size: 16px; margin-bottom: 12px; }
+.error p { color: #edbbbb; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; user-select: text; max-height: 160px; overflow-y: auto; }
+.error button { margin-top: 16px; }
+.splitLine { position: absolute; top: 0; bottom: 0; width: 2px; background: #b5fff3aa; pointer-events: none; z-index: 1; }
+.splitLine span { position: absolute; top: 60%; left: -15px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #365e64; border: 1px solid #a3efde; }
+
+.cityOverview { position: absolute; left: 24px; bottom: 92px; width: min(420px, calc(100% - 48px)); padding: 16px 20px 12px; background: linear-gradient(115deg, #092332eb, #07131dd9); border: 1px solid #38708266; border-top: 2px solid #55d4e5aa; border-radius: 6px; pointer-events: none; }
+.cityCaption { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #c6e6ed; font-size: 12px; letter-spacing: 1px; }
+.cityCaption small { color: #6994a6; font-size: 9px; letter-spacing: 0; }
+.cityOverview dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
+.cityOverview dt { color: #80a5b7; font-size: 10px; }
+.cityOverview dd { margin: 7px 0 0; font-size: 24px; color: #68dfeb; font-variant-numeric: tabular-nums; }
+.cityOverview dd small { margin-left: 5px; font-size: 9px; color: #6d9dab; }
+.cityAlert dd { color: #ffb86a; }
+.cityOverview p { display: flex; gap: 6px; align-items: center; color: #678b9c; font-size: 9px; margin-top: 14px; }
+.cityOverview i { height: 4px; width: 4px; border-radius: 50%; background: #4ddbea; margin-left: 8px; }
+.cityOverview i:first-child { margin-left: 0; }
+.cityOverview i:nth-child(2) { background: #ffb969; }
+.cityOverview i:nth-child(3) { background: #277c99; }
+.profileChart { position: absolute; left: 24px; bottom: 85px; width: min(440px, calc(100% - 48px)); padding: 13px 15px 6px; border: 1px solid #71c7c34d; border-radius: 9px; background: #0b2130ee; pointer-events: none; }
+.profileChart > div { display: flex; justify-content: space-between; gap: 10px; color: #c8e7e8; font-size: 11px; }
+.profileChart span { color: #709ba9; font-size: 10px; }
+.profileChart svg { width: 100%; display: block; margin-top: 6px; }
+
+@media (max-width: 1100px) {
+  .overlay { inset: 18px 16px auto; gap: 12px; }
+  .heading { max-width: 270px; }
+  .panel { width: 230px; padding: 14px; }
+}
+
+@media (max-width: 760px) {
+  .profileChart { left: 12px; bottom: 275px; width: 250px; }
+  .cityOverview { bottom: 275px; left: 12px; width: 210px; padding: 12px; }
+  .cityOverview dl { gap: 6px; margin-top: 12px; }
+  .cityOverview dt { font-size: 8px; }
+  .cityOverview dd { font-size: 17px; }
+  .cityOverview dd small { display: none; }
+  .cityOverview p { display: none; }
+  .cityCaption { font-size: 10px; gap: 4px; }
+  .overlay { display: block; inset: 14px 12px 65px; }
+  .heading { max-width: 100%; padding: 0; }
+  .heading h1 { font-size: 20px; margin: 6px 0; }
+  .description { max-width: 420px; font-size: 11px; }
+  .tags { display: none; }
+  .panel { position: absolute; right: 0; bottom: 0; width: 218px; max-height: 190px; padding: 12px; }
+  .panelTitle { margin-bottom: 10px; }
+  .instructions { margin-top: 10px; padding-top: 10px; }
+  .field { margin-top: 12px; }
+  .footer { left: 12px; }
+}

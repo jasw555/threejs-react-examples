@@ -1,0 +1,68 @@
+// 错误页使用独立的浅色卡片，不继承业务 WebGL 页面的大屏深色主题，确保错误状态清晰可辨。
+.container {
+  // grid + place-items 负责将卡片水平、垂直居中，并允许小屏幕自然滚动。
+  display: grid;
+  min-height: 100%;
+  padding: 32px;
+  color: #1f2937;
+  background: #f3f4f6;
+  place-items: center;
+}
+
+.card {
+  // width 使用 min() 保证桌面端不过宽，同时在窄屏幕中不溢出容器。
+  width: min(100%, 560px);
+  padding: 32px;
+  text-align: center;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+}
+
+.title {
+  margin-bottom: 12px;
+  color: #111827;
+  font-size: 32px;
+}
+
+.description {
+  margin-bottom: 24px;
+  color: #4b5563;
+  line-height: 1.6;
+}
+
+.details {
+  // 详情可能包含很长的 URL 或堆栈信息，允许任意位置换行避免撑破卡片。
+  margin-bottom: 24px;
+  padding: 12px;
+  color: #991b1b;
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: #fef2f2;
+  border-radius: 6px;
+}
+
+.actions {
+  // 多个操作在窄屏幕中可以换行，按钮之间始终保留一致间距。
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+.action {
+  padding: 10px 16px;
+  color: #fff;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  background: #2563eb;
+  border: 0;
+  border-radius: 6px;
+}
+
+.secondaryAction {
+  // 次要操作使用低对比度背景，与“返回首页”的主操作形成视觉层级。
+  color: #1f2937;
+  background: #e5e7eb;
+}

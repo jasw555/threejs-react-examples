@@ -1,0 +1,31 @@
+// 场景独立层叠，Html 标注不能越过面板；说明层不截获指针，只有面板恢复交互。
+.container { position: relative; height: 100%; width: 100%; overflow: hidden; isolation: isolate; background: #07111e; color: #e5edf5; font-family: Inter, "Microsoft YaHei", sans-serif; }
+.scene { position: absolute; inset: 0; z-index: 0; }
+.overlay { position: absolute; inset: 24px 24px auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; pointer-events: none; z-index: 2; }
+.heading { max-width: 365px; text-shadow: 0 2px 12px #0008; }
+.eyebrow { margin: 0; font-size: 10px; letter-spacing: 1.8px; color: #7ddeda; font-weight: 600; }
+.heading h1 { margin: 10px 0 12px; font-size: clamp(22px, 2.4vw, 33px); font-weight: 600; }
+.description { margin: 0; color: #aebfd0; font-size: 12px; line-height: 1.85; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.tags span { padding: 4px 8px; border: 1px solid #8fb7c422; border-radius: 4px; background: #112436bd; font-size: 10px; color: #a5c2d3; }
+.panel { width: 264px; padding: 18px; flex-shrink: 0; max-height: calc(100dvh - 130px); overflow: auto; border: 1px solid #729ab43b; border-radius: 10px; background: #101e2de8; box-shadow: 0 12px 28px #0003; pointer-events: auto; backdrop-filter: blur(12px); }
+.panelTitle { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.panelTitle h2 { margin: 0; font-size: 13px; font-weight: 500; }
+.panelTitle button { padding: 0; border: none; background: none; color: #87d3cd; cursor: pointer; font-size: 11px; }
+.controls { display: flex; flex-direction: column; gap: 16px; }
+.field { display: block; color: #adc3d4; font-size: 12px; }
+.field > span { display: flex; justify-content: space-between; gap: 8px; }
+.field output { color: #78dfd6; font-variant-numeric: tabular-nums; }
+.field input { width: 100%; margin: 10px 0 0; accent-color: #73d7ca; cursor: pointer; }
+.field select { display: block; width: 100%; margin-top: 8px; padding: 8px; color: #d0e6f4; border: 1px solid #52748b; border-radius: 5px; background: #142c40; font-size: 11px; }
+.toggle { display: flex; align-items: center; justify-content: space-between; color: #adc3d4; gap: 12px; font-size: 12px; }
+.toggle input { accent-color: #72d7c9; width: 15px; height: 15px; }
+.action { padding: 8px 10px; color: #d0e4f2; border: 1px solid #456178; border-radius: 5px; background: #20374a; font-size: 11px; cursor: pointer; }
+.action:hover { border-color: #79dbd0; background: #2a485d; }
+.panel button:focus-visible, .panel input:focus-visible, .panel select:focus-visible { outline: 2px solid #7addd3; outline-offset: 3px; }
+.status { border-top: 1px solid #ffffff12; margin: 18px 0 0; padding-top: 14px; color: #8eaabd; font-size: 11px; line-height: 1.8; white-space: pre-line; }
+.footer { position: absolute; left: 22px; bottom: 24px; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 4px; color: #7598ae; background: #0d1e2bdd; font-size: 10px; pointer-events: none; }
+.footer i { width: 5px; height: 5px; border-radius: 50%; background: #77dcc8; }
+@media (max-width: 1100px) { .overlay { inset: 18px 16px auto; gap: 12px; } .heading { max-width: 250px; } .panel { width: 224px; padding: 14px; } }
+// 小屏将面板下移并限制高度，保留中间可旋转的画布；超出控件在面板内部滚动。
+@media (max-width: 760px) { .overlay { inset: 14px 12px 68px; display: block; } .heading { max-width: 100%; } .heading h1 { font-size: 21px; margin: 7px 0; } .description { font-size: 11px; } .tags { display: none; } .panel { position: absolute; right: 0; bottom: 0; width: 216px; max-height: 200px; padding: 12px; } .controls { gap: 12px; } .footer { left: 12px; bottom: 24px; } }

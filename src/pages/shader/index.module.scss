@@ -1,0 +1,345 @@
+// Shader 页面样式：用半透明控制面板解释 CPU state、uniform 和 GPU 片元计算的关系。
+.container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  color: #f5f8ff;
+  background: #030712;
+  font-family:
+    Inter, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system,
+    sans-serif;
+
+  &:fullscreen {
+    width: 100vw;
+    height: 100vh;
+  }
+}
+
+.canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  background: #030712;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px;
+  pointer-events: none;
+}
+
+.heroPanel,
+.controlPanel {
+  border: 1px solid rgba(183, 151, 252, 0.2);
+  background:
+    linear-gradient(145deg, rgba(28, 21, 61, 0.9), rgba(5, 9, 25, 0.8)),
+    rgba(5, 8, 24, 0.78);
+  box-shadow:
+    0 20px 52px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(18px);
+  pointer-events: auto;
+}
+
+.heroPanel {
+  width: min(440px, 100%);
+  padding: 20px 22px 18px;
+  border-radius: 18px;
+
+  h1 {
+    margin: 7px 0 8px;
+    color: #ffffff;
+    font-size: clamp(30px, 4vw, 48px);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 1.05;
+  }
+}
+
+.eyebrow,
+.panelKicker {
+  margin: 0;
+  color: #c0a8ff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  line-height: 1.4;
+}
+
+.description {
+  max-width: 380px;
+  margin: 0;
+  color: rgba(239, 235, 255, 0.72);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 15px;
+
+  span {
+    padding: 5px 8px;
+    border: 1px solid rgba(183, 151, 252, 0.24);
+    border-radius: 999px;
+    color: rgba(241, 237, 255, 0.78);
+    background: rgba(183, 151, 252, 0.08);
+    font-size: 10px;
+    line-height: 1;
+  }
+}
+
+.controlPanel {
+  width: min(326px, 100%);
+  padding: 16px;
+  border-radius: 16px;
+}
+
+.panelHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  h2 {
+    margin: 5px 0 0;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 600;
+  }
+}
+
+.resetButton {
+  padding: 7px 9px;
+  border: 1px solid rgba(183, 151, 252, 0.28);
+  border-radius: 8px;
+  color: rgba(241, 237, 255, 0.8);
+  background: rgba(183, 151, 252, 0.08);
+  font-size: 10px;
+  cursor: pointer;
+  transition: 160ms ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: rgba(183, 151, 252, 0.75);
+    color: #ffffff;
+    background: rgba(183, 151, 252, 0.18);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #c0a8ff;
+    outline-offset: 2px;
+  }
+}
+
+.themeSection {
+  padding: 0 0 13px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fieldLabel {
+  display: block;
+  margin-bottom: 8px;
+  color: rgba(242, 239, 255, 0.86);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.themeList {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.themeButton {
+  --theme-accent: #c0a8ff;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 31px;
+  padding: 0 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  color: rgba(241, 237, 255, 0.64);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 10px;
+  cursor: pointer;
+  transition: 160ms ease;
+
+  &:hover,
+  &:focus-visible,
+  &.themeButtonActive {
+    border-color: var(--theme-accent);
+    color: #ffffff;
+    background: color-mix(in srgb, var(--theme-accent) 15%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--theme-accent);
+    outline-offset: 2px;
+  }
+}
+
+.themeSwatch {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--theme-accent);
+  box-shadow: 0 0 9px var(--theme-accent);
+}
+
+.settingRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 10px;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+  span {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  b {
+    color: rgba(242, 239, 255, 0.9);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  small {
+    color: rgba(232, 225, 255, 0.52);
+    font-size: 9px;
+    line-height: 1.45;
+  }
+
+  output {
+    align-self: center;
+    color: #c0a8ff;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  input {
+    grid-column: 1 / -1;
+    width: 100%;
+    accent-color: #b197fc;
+    cursor: pointer;
+  }
+}
+
+.uniformList {
+  display: grid;
+  gap: 6px;
+  margin-top: 13px;
+
+  > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 9px;
+    border: 1px solid rgba(183, 151, 252, 0.12);
+    border-radius: 8px;
+    background: rgba(183, 151, 252, 0.05);
+  }
+
+  span {
+    color: rgba(232, 225, 255, 0.56);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 10px;
+  }
+
+  strong {
+    color: #f0eaff;
+    font-size: 10px;
+    font-weight: 500;
+  }
+}
+
+.footerHint {
+  position: absolute;
+  right: 28px;
+  bottom: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid rgba(183, 151, 252, 0.16);
+  border-radius: 999px;
+  color: rgba(236, 230, 255, 0.65);
+  background: rgba(5, 8, 24, 0.62);
+  font-size: 10px;
+  pointer-events: auto;
+  backdrop-filter: blur(12px);
+}
+
+.statusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: 0 0 12px currentColor;
+}
+
+.canvasFallback {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 24px;
+  place-items: center;
+  color: rgba(240, 247, 255, 0.78);
+  background: #030712;
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+
+  .overlay {
+    display: block;
+    padding: 16px;
+  }
+
+  .heroPanel {
+    width: 100%;
+    padding: 10px 12px;
+  }
+
+  .controlPanel {
+    position: absolute;
+    bottom: 56px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+    max-height: min(200px, 30%);
+    overflow: auto;
+  }
+
+  // 窄屏保留名称和说明，概念标签不占用有限的场景观察高度。
+  .heroPanel h1 { font-size: 24px; margin: 5px 0; }
+  .description { font-size: 10px; line-height: 1.5; }
+  .tags { display: none; }
+  .panelHeading { margin-bottom: 8px; }
+
+  .footerHint {
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    justify-content: center;
+    font-size: 9px;
+  }
+}

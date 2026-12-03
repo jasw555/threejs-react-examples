@@ -1,0 +1,767 @@
+// VR 看房页面样式：Canvas 是底层全景画面，房间导航、状态和说明面板位于其上方。
+// 页面容器占满 Layout 的 main 区域，所有面板都以它作为定位上下文。
+.container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  color: #f5f8ff;
+  background: #07111f;
+  font-family:
+    Inter, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system,
+    sans-serif;
+
+  // 浏览器全屏时同时覆盖 Canvas 和 DOM 面板。
+  &:fullscreen {
+    width: 100vw;
+    height: 100vh;
+  }
+}
+
+// 全景球放在独立绝对定位层中，保证房间面板可以覆盖它而不改变 Canvas 尺寸。
+.canvasLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(25, 71, 118, 0.42), transparent 58%),
+    #07111f;
+}
+
+// Canvas 填满容器并关闭默认触摸手势，让 OrbitControls 接管拖拽。
+.canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+// 顶部和底部暗角只负责提高覆盖层可读性，不参与 Three.js 渲染。
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(3, 10, 20, 0.68) 0%, transparent 28%, transparent 68%, rgba(3, 10, 20, 0.8) 100%),
+    radial-gradient(ellipse at center, transparent 38%, rgba(2, 8, 16, 0.42) 100%);
+}
+
+//
+// 深入转场遮罩：
+// 1. opacity 逐渐变深，遮住旧房间的全景纹理；
+// 2. scale/blur 让中心光晕产生向前推进的空间感；
+// 3. 遮罩达到 100% 后先完整绘制一帧，TS 再替换纹理并重置新房间相机；
+// 4. 新纹理至少在完整遮罩后渲染一帧，随后遮罩退场并显示目标初始视角。
+//
+// 该层位于 Canvas 和 UI 面板之间，pointer-events:none 保证它不会吞掉按钮事件。
+.deepTransitionOverlay {
+  --deep-opacity: 0;
+  --deep-scale: 1;
+  --deep-blur: 0px;
+  --deep-ring-scale: 1;
+  --deep-ring-opacity: 0;
+
+  position: absolute;
+  z-index: 1;
+  inset: -12%;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--deep-opacity);
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(195, 235, 255, 0.1) 0%,
+      rgba(67, 151, 198, 0.13) 19%,
+      rgba(6, 17, 31, 0.78) 56%,
+      rgba(0, 4, 10, 0.98) 100%
+    ),
+    linear-gradient(135deg, rgba(70, 157, 203, 0.14), rgba(2, 8, 18, 0.96));
+  // 渐变本身包含半透明高光，底色负责填满透明像素，保证最深处不会透出旧房间画面。
+  background-color: #020812;
+  filter: blur(var(--deep-blur));
+  transform: scale(var(--deep-scale));
+  transform-origin: center;
+  will-change: opacity, filter, transform;
+
+  // 中心环扩大时，用户会感知到“向前穿过一层门”的转场，而不是镜头左右摆动。
+  &::before {
+    position: absolute;
+    inset: 20%;
+    border: 1px solid rgba(185, 232, 255, 0.42);
+    border-radius: 50%;
+    box-shadow:
+      0 0 54px rgba(107, 205, 255, 0.28),
+      inset 0 0 44px rgba(107, 205, 255, 0.18);
+    content: "";
+    opacity: var(--deep-ring-opacity);
+    transform: scale(var(--deep-ring-scale));
+    transform-origin: center;
+    will-change: opacity, transform;
+  }
+
+  // 细微的放射线强化深度方向，但透明度很低，避免遮罩喧宾夺主。
+  &::after {
+    position: absolute;
+    inset: 0;
+    background: repeating-radial-gradient(
+      circle at center,
+      transparent 0 9%,
+      rgba(178, 229, 255, 0.04) 9.2% 9.45%,
+      transparent 9.7% 18%
+    );
+    content: "";
+    opacity: calc(var(--deep-ring-opacity) * 0.5);
+  }
+}
+
+// 顶部标题和加载状态固定在视口，不会随着房间全景图改变位置。
+.header {
+  position: absolute;
+  z-index: 2;
+  top: 28px;
+  right: 28px;
+  left: 28px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  pointer-events: none;
+}
+
+// 标题文案限制宽度，为右侧状态区域和小屏幕布局预留空间。
+.headingBlock {
+  max-width: 500px;
+  pointer-events: none;
+
+  h1 {
+    margin: 7px 0 8px;
+    color: #ffffff;
+    font-size: clamp(28px, 3.2vw, 46px);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1.08;
+    text-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+  }
+}
+
+.eyebrow {
+  margin: 0;
+  color: #8cd6ff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  line-height: 1.4;
+}
+
+.subtitle {
+  max-width: 430px;
+  margin: 0;
+  color: rgba(237, 246, 255, 0.74);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.headerActions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+// data-state 由纹理状态驱动，用颜色区分加载、就绪、部分失败和错误。
+.status {
+  --status-color: #ffd166;
+
+  display: flex;
+  align-items: center;
+  min-width: 174px;
+  padding: 11px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  background: rgba(7, 17, 31, 0.58);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(16px);
+
+  &[data-state="ready"] {
+    --status-color: #63e6be;
+  }
+
+  &[data-state="switching"] {
+    --status-color: #74c0fc;
+  }
+
+  &[data-state="fallback"],
+  &[data-state="error"] {
+    --status-color: #ff8787;
+  }
+
+  > span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  strong {
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+
+  small {
+    color: rgba(230, 241, 255, 0.58);
+    font-size: 10px;
+    line-height: 1.4;
+  }
+}
+
+// CSS 呼吸点是低成本的状态反馈，不需要额外的 Three.js 几何体。
+.statusDot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--status-color);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--status-color) 16%, transparent),
+    0 0 16px var(--status-color);
+  animation: statusPulse 2.4s ease-in-out infinite;
+}
+
+// 房间导航是 2D 的显式入口，和 Canvas 中的 3D 热点互相补充。
+// 房间面板是主要导航入口，位于左侧并保持在全景画面上方。
+.roomPanel {
+  position: absolute;
+  z-index: 4;
+  top: 136px;
+  right: 28px;
+  width: min(350px, calc(100% - 56px));
+  max-height: max(180px, calc(100% - 180px));
+  overflow: auto;
+  padding: 17px;
+  border: 1px solid rgba(140, 214, 255, 0.24);
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, rgba(11, 34, 57, 0.94), rgba(5, 15, 28, 0.9)),
+    rgba(5, 15, 28, 0.9);
+  box-shadow:
+    0 22px 60px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(22px);
+  animation: panelEnter 180ms ease-out both;
+  scrollbar-width: thin;
+}
+
+// 面板标题和房间总数帮助用户理解当前列表的范围。
+.roomPanelHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+
+  h2 {
+    margin: 5px 0 0;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.3;
+  }
+}
+
+.panelKicker {
+  margin: 0;
+  color: #8cd6ff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+}
+
+.roomCount {
+  padding: 5px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 7px;
+  color: rgba(231, 242, 255, 0.55);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+// 房间按钮以网格排列；网格在移动端会切换为可横向滚动的单行布局。
+.roomTabs {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 13px;
+}
+
+// 每个标签使用缩略图、房间名称、当前状态三列布局。
+.roomTab {
+  --room-accent: #8cd6ff;
+
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 12px;
+  color: rgba(247, 251, 255, 0.82);
+  background: rgba(255, 255, 255, 0.045);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+
+  &:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--room-accent) 72%, white 8%);
+    background: rgba(255, 255, 255, 0.09);
+    transform: translateX(2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--room-accent);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+// 激活项使用房间配置的强调色，和对应三维热点保持视觉一致。
+.roomTabActive {
+  border-color: color-mix(in srgb, var(--room-accent) 68%, white 12%);
+  background: color-mix(in srgb, var(--room-accent) 12%, transparent);
+  box-shadow:
+    inset 3px 0 0 var(--room-accent),
+    0 8px 22px rgba(0, 0, 0, 0.14);
+}
+
+// 房间导航使用轻量占位，避免面板为五张 9K 原图重复创建解码位图。
+.roomTabThumbnailPlaceholder {
+  display: flex;
+  width: 62px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  color: var(--room-accent);
+  background:
+    linear-gradient(135deg, rgba(140, 214, 255, 0.12), rgba(18, 38, 60, 0.94)),
+    #12263c;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
+
+// 文案列可压缩，确保右侧“当前/进入”状态在窄屏幕中仍可见。
+.roomTabContent {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+
+  strong {
+    overflow: hidden;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  small {
+    overflow: hidden;
+    color: rgba(231, 242, 255, 0.55);
+    font-size: 10px;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// 明确显示按钮语义，避免用户只通过颜色判断当前房间。
+.roomTabState {
+  color: var(--room-accent);
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.roomNote {
+  margin: 12px 2px 0;
+  color: rgba(231, 242, 255, 0.46);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+// 当前/选中房间详情固定在左下角，作为房间列表之外的文字辅助说明。
+.infoPanel {
+  position: absolute;
+  z-index: 2;
+  bottom: 102px;
+  left: 28px;
+  width: min(330px, calc(100% - 56px));
+  padding: 18px 20px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(8, 24, 43, 0.78), rgba(7, 17, 31, 0.58));
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(18px);
+  pointer-events: none;
+
+  h2 {
+    margin: 5px 0 6px;
+    color: #ffffff;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+  }
+
+  > p:not(.panelKicker) {
+    max-width: 270px;
+    margin: 0;
+    color: rgba(231, 242, 255, 0.72);
+    font-size: 12px;
+    line-height: 1.65;
+  }
+}
+
+.headingReadout {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(231, 242, 255, 0.52);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+
+  b {
+    color: #d9f2ff;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+}
+
+// 底部工具栏集中放置视角重置、自动旋转和全屏操作。
+.toolbar {
+  position: absolute;
+  z-index: 3;
+  bottom: 24px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  background: rgba(7, 17, 31, 0.68);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  transform: translateX(-50%);
+  backdrop-filter: blur(18px);
+}
+
+// 共享按钮样式保证三个控制入口的可点击区域和键盘焦点表现一致。
+.controlButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: rgba(237, 246, 255, 0.76);
+  background: transparent;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+
+  > span:first-child {
+    color: #9adfff;
+    font-size: 17px;
+    line-height: 1;
+  }
+
+  &:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #8cd6ff;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
+
+.controlButtonActive {
+  border-color: rgba(99, 230, 190, 0.34);
+  color: #caffed;
+  background: rgba(99, 230, 190, 0.12);
+
+  > span:first-child {
+    color: #63e6be;
+  }
+}
+
+// 三维标签内部仍是 HTML button，兼顾鼠标、触摸、键盘和读屏器操作。
+.hotspotButton {
+  --room-accent: #8cd6ff;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  color: rgba(247, 251, 255, 0.9);
+  background: rgba(5, 15, 28, 0.78);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    transform 160ms ease;
+  backdrop-filter: blur(10px);
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    border-color: var(--room-accent);
+    background: rgba(12, 30, 49, 0.92);
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--room-accent);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.hotspotButtonActive {
+  border-color: var(--room-accent);
+  background: rgba(16, 42, 61, 0.94);
+}
+
+.hotspotDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--room-accent);
+  box-shadow: 0 0 10px var(--room-accent);
+  animation: hotspotPulse 2.2s ease-in-out infinite;
+}
+
+// WebGL 不可用时保留明确提示，并维持与主画面相同的空间尺寸。
+.canvasFallback {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 24px;
+  place-items: center;
+  color: rgba(240, 247, 255, 0.78);
+  background: #07111f;
+  font-size: 14px;
+  text-align: center;
+}
+
+@keyframes statusPulse {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes hotspotPulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.92);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes panelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-7px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+// 小屏幕将导航面板横向铺开，避免左侧房间卡片遮挡过多画面。
+@media (max-width: 720px) {
+  .header {
+    top: 18px;
+    right: 16px;
+    left: 16px;
+    display: block;
+  }
+
+  .headingBlock {
+    max-width: calc(100% - 148px);
+
+    h1 {
+      margin-top: 6px;
+      font-size: clamp(24px, 8vw, 34px);
+    }
+  }
+
+  .subtitle {
+    display: none;
+  }
+
+  .headerActions {
+    position: absolute;
+    top: 0;
+    right: 0;
+    align-items: flex-end;
+  }
+
+  .status {
+    min-width: 0;
+    padding: 9px 10px;
+
+    small {
+      max-width: 118px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .roomPanel {
+    top: 128px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+    max-height: max(140px, calc(100% - 220px));
+    padding: 14px;
+  }
+
+  .roomTabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .roomTab {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    padding: 6px;
+  }
+
+  .roomTabThumbnailPlaceholder {
+    width: 100%;
+    height: 38px;
+  }
+
+  .roomTabState {
+    font-size: 9px;
+  }
+
+  .roomTabContent {
+    gap: 2px;
+
+    strong,
+    small {
+      font-size: 9px;
+    }
+  }
+
+  .roomNote {
+    margin-top: 9px;
+    font-size: 9px;
+  }
+
+  .infoPanel {
+    right: 16px;
+    bottom: 82px;
+    left: 16px;
+    width: auto;
+    padding: 14px 16px 13px;
+  }
+
+  .toolbar {
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    justify-content: space-between;
+    gap: 4px;
+    transform: none;
+  }
+
+  .controlButton {
+    flex: 1 1 0;
+    gap: 4px;
+    min-width: 0;
+    padding: 0 6px;
+    font-size: 10px;
+
+    > span:first-child {
+      font-size: 15px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statusDot,
+  .hotspotDot {
+    animation: none;
+  }
+
+  .roomPanel,
+  .roomTab,
+  .controlButton,
+  .hotspotButton {
+    transition-duration: 0.01ms;
+  }
+}

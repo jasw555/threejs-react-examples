@@ -1,0 +1,231 @@
+// OrbitControls 入门页样式：保持画布全屏，并用不拦截手势的 DOM 面板解释场景组成。
+.container {
+  // 容器占满路由主区域，并建立独立层叠上下文，避免覆盖层被外部页面样式干扰。
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  color: #f5f8ff;
+  background: #081321;
+  font-family:
+    Inter, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system,
+    sans-serif;
+
+  // 进入全屏后使用视口尺寸，避免继续受到父级布局尺寸的限制。
+  &:fullscreen {
+    width: 100vw;
+    height: 100vh;
+  }
+}
+
+.canvas {
+  // Canvas 本身是行内元素时可能在底部留下空隙，display:block 可以消除该问题。
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  background: #081321;
+}
+
+// DOM 信息层覆盖在 WebGL 画布上，但默认不拦截画布手势，只有面板和按钮主动接收事件。
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px;
+  pointer-events: none;
+}
+
+.introPanel,
+.helpPanel {
+  // 两个面板共享半透明玻璃背景，但各自通过后续规则控制尺寸和位置。
+  border: 1px solid rgba(140, 214, 255, 0.2);
+  background:
+    linear-gradient(145deg, rgba(11, 34, 57, 0.88), rgba(5, 15, 28, 0.74)),
+    rgba(5, 15, 28, 0.78);
+  box-shadow:
+    0 20px 52px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px);
+  pointer-events: auto;
+}
+
+.introPanel {
+  // 左上介绍面板解释当前 Demo 的四个核心对象。
+  width: min(390px, 100%);
+  padding: 20px 22px 18px;
+  border-radius: 18px;
+
+  h1 {
+    margin: 6px 0 8px;
+    color: #ffffff;
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 1.05;
+    text-shadow: 0 8px 26px rgba(0, 0, 0, 0.3);
+  }
+}
+
+.eyebrow {
+  // 章节标识使用紧凑字距，和大标题形成层级对比。
+  margin: 0;
+  color: #8cd6ff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  line-height: 1.4;
+}
+
+.description {
+  // 说明文本限制行宽，避免遮挡立方体的主要观察区域。
+  max-width: 330px;
+  margin: 0;
+  color: rgba(231, 242, 255, 0.72);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+// 标签把场景的四个核心组成部分直接映射到页面说明中，方便初学者对照代码阅读。
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 15px;
+
+  span {
+    padding: 5px 8px;
+    border: 1px solid rgba(140, 214, 255, 0.2);
+    border-radius: 999px;
+    color: rgba(226, 246, 255, 0.78);
+    background: rgba(140, 214, 255, 0.08);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    line-height: 1;
+  }
+}
+
+// 操作提示放在右下角，避免遮住立方体的默认观察区域。
+.helpPanel {
+  align-self: flex-end;
+  display: flex;
+  min-width: 228px;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 15px;
+
+  p {
+    margin: 0;
+    color: rgba(231, 242, 255, 0.62);
+    font-size: 11px;
+    line-height: 1.4;
+  }
+}
+
+.resetButton {
+  // 复位按钮是覆盖层中唯一的主要交互控件，提供明确的键盘焦点反馈。
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  margin-top: 4px;
+  padding: 0 12px;
+  border: 1px solid rgba(140, 214, 255, 0.32);
+  border-radius: 10px;
+  color: #dff5ff;
+  background: rgba(140, 214, 255, 0.1);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+
+  span:first-child {
+    color: #9adfff;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  &:hover {
+    border-color: rgba(140, 214, 255, 0.7);
+    color: #ffffff;
+    background: rgba(140, 214, 255, 0.2);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #8cd6ff;
+    outline-offset: 2px;
+  }
+}
+
+// Canvas 的 fallback 只会在 WebGL 无法初始化时出现，仍保持和主画面一致的尺寸与配色。
+.canvasFallback {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 24px;
+  place-items: center;
+  color: rgba(240, 247, 255, 0.78);
+  background: #081321;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+// 小屏幕上把提示面板压缩为顶部介绍和底部操作条，给立方体保留尽可能大的观察区域。
+@media (max-width: 720px) {
+  .overlay {
+    display: block;
+    padding: 16px;
+  }
+
+  .introPanel {
+    width: min(390px, calc(100% - 32px));
+    padding: 16px 17px 15px;
+
+    h1 {
+      font-size: clamp(28px, 9vw, 36px);
+    }
+  }
+
+  .helpPanel {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    display: flex;
+    min-width: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+
+    p {
+      display: none;
+    }
+  }
+
+  .resetButton {
+    width: 100%;
+    margin-top: 0;
+  }
+}
+
+// 尊重系统的减少动态效果设置，避免按钮悬浮和过渡给敏感用户造成不适。
+@media (prefers-reduced-motion: reduce) {
+  .resetButton {
+    transition-duration: 0.01ms;
+  }
+}

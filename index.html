@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- Vite 提供的最小 HTML 外壳；真正的页面内容由 src/main.tsx 挂载到 #root。 -->
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- 移动端按设备宽度布局，避免全景图页面被浏览器默认缩放。 -->
+    <link rel="icon" type="image/svg+xml" href="/webgl.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- 这里的标题会在 React 尚未启动或浏览器标签页中直接显示。 -->
+    <title>WebGL 示例</title>
+  </head>
+  <body>
+    <!-- React 的唯一挂载点，main.tsx 会通过 createRoot 找到它。 -->
+    <div id="root"></div>
+    <!-- type=module 让 Vite 接管 TSX 转换、依赖解析和开发期热更新。 -->
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

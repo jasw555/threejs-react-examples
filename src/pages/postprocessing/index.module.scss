@@ -1,0 +1,281 @@
+// 后处理页面样式：Canvas 负责三维结果，DOM 面板负责解释和调整 EffectComposer 参数。
+.container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  color: #f5f8ff;
+  background: #050b18;
+  font-family:
+    Inter, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system,
+    sans-serif;
+
+  &:fullscreen {
+    width: 100vw;
+    height: 100vh;
+  }
+}
+
+.canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  background: #050b18;
+}
+
+// 覆盖层默认不拦截 Canvas 手势，只有面板自身接收鼠标和键盘事件。
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px;
+  pointer-events: none;
+}
+
+.heroPanel,
+.controlPanel {
+  border: 1px solid rgba(140, 214, 255, 0.18);
+  background:
+    linear-gradient(145deg, rgba(9, 31, 53, 0.9), rgba(4, 12, 25, 0.78)),
+    rgba(5, 15, 28, 0.78);
+  box-shadow:
+    0 20px 52px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(18px);
+  pointer-events: auto;
+}
+
+.heroPanel {
+  width: min(420px, 100%);
+  padding: 20px 22px 18px;
+  border-radius: 18px;
+
+  h1 {
+    margin: 7px 0 8px;
+    color: #ffffff;
+    font-size: clamp(30px, 4vw, 48px);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 1.05;
+    text-shadow: 0 8px 26px rgba(0, 0, 0, 0.3);
+  }
+}
+
+.eyebrow,
+.panelKicker {
+  margin: 0;
+  color: #8cd6ff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  line-height: 1.4;
+}
+
+.description {
+  max-width: 350px;
+  margin: 0;
+  color: rgba(231, 242, 255, 0.72);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 15px;
+
+  span {
+    padding: 5px 8px;
+    border: 1px solid rgba(140, 214, 255, 0.2);
+    border-radius: 999px;
+    color: rgba(226, 246, 255, 0.78);
+    background: rgba(140, 214, 255, 0.08);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+}
+
+.controlPanel {
+  width: min(320px, 100%);
+  padding: 16px;
+  border-radius: 16px;
+}
+
+.panelHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  h2 {
+    margin: 5px 0 0;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+}
+
+.resetButton {
+  padding: 7px 9px;
+  border: 1px solid rgba(140, 214, 255, 0.25);
+  border-radius: 8px;
+  color: rgba(231, 247, 255, 0.8);
+  background: rgba(140, 214, 255, 0.08);
+  font-size: 10px;
+  cursor: pointer;
+  transition: 160ms ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: rgba(140, 214, 255, 0.7);
+    color: #ffffff;
+    background: rgba(140, 214, 255, 0.18);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #8cd6ff;
+    outline-offset: 2px;
+  }
+}
+
+.settingRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 10px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+
+  span {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  b {
+    color: rgba(242, 249, 255, 0.9);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  small {
+    color: rgba(225, 239, 255, 0.52);
+    font-size: 9px;
+    line-height: 1.45;
+  }
+
+  output {
+    align-self: center;
+    color: #8cd6ff;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  input {
+    grid-column: 1 / -1;
+    width: 100%;
+    accent-color: #63e6be;
+    cursor: pointer;
+  }
+}
+
+.footerHint {
+  position: absolute;
+  right: 28px;
+  bottom: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid rgba(140, 214, 255, 0.16);
+  border-radius: 999px;
+  color: rgba(225, 240, 255, 0.65);
+  background: rgba(5, 15, 28, 0.62);
+  font-size: 10px;
+  pointer-events: auto;
+  backdrop-filter: blur(12px);
+}
+
+.statusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #63e6be;
+  box-shadow: 0 0 12px #63e6be;
+}
+
+.canvasFallback {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 24px;
+  place-items: center;
+  color: rgba(240, 247, 255, 0.78);
+  background: #050b18;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+
+  // 标题和底部面板占据固定区域，Canvas 使用剩余高度，避免模型被表单盖住。
+  .canvas {
+    position: absolute !important;
+    top: 122px;
+    height: calc(100% - 186px - min(200px, 30%)) !important;
+  }
+
+  .overlay {
+    display: block;
+    padding: 16px;
+  }
+
+  .heroPanel {
+    width: 100%;
+    padding: 10px 12px;
+
+    h1 {
+      font-size: clamp(28px, 9vw, 38px);
+    }
+  }
+
+  .controlPanel {
+    position: absolute;
+    bottom: 56px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+    max-height: min(200px, 30%);
+    overflow: auto;
+  }
+
+  // 窄屏保留名称和说明，概念标签不占用有限的场景观察高度。
+  .heroPanel h1 { font-size: 24px; margin: 5px 0; }
+  .description { font-size: 10px; line-height: 1.5; }
+  .tags { display: none; }
+  .panelHeading { margin-bottom: 8px; }
+
+  .footerHint {
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    justify-content: center;
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resetButton {
+    transition-duration: 0.01ms;
+  }
+}
